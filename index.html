@@ -3,231 +3,588 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CS2A · OOP Final Exam Review</title>
+<title>CS2A · OOP Final Review</title>
 <style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
 :root{
-  --bg:#eef2f8;
-  --card:#ffffff;
-  --ink:#1e293b;
-  --muted:#64748b;
-  --line:#e2e8f0;
-  --accent:#4f46e5;
-  --accent-soft:#eef2ff;
-  --green:#15803d;
-  --green-soft:#dcfce7;
-  --red:#b91c1c;
-  --red-soft:#fee2e2;
+  --bg-0:#070a12;
+  --bg-1:#0b0f1a;
+  --bg-2:#0f1421;
+  --surface:rgba(19,26,43,.72);
+  --surface-solid:#131a2b;
+  --surface-hover:rgba(30,41,59,.65);
+  --line:rgba(148,163,184,.10);
+  --line-strong:rgba(148,163,184,.22);
+  --ink:#e6edf7;
+  --ink-dim:#94a3b8;
+  --ink-faint:#64748b;
+  --accent:#818cf8;
+  --accent-2:#a78bfa;
+  --accent-3:#22d3ee;
+  --accent-glow:rgba(129,140,248,.45);
+  --ok:#34d399;
+  --ok-soft:rgba(16,185,129,.10);
+  --ok-glow:rgba(52,211,153,.35);
+  --bad:#fb7185;
+  --bad-soft:rgba(244,63,94,.10);
+  --bad-glow:rgba(251,113,133,.35);
+  --warn:#fbbf24;
+  --r-lg:20px;
+  --r-md:14px;
+  --r-sm:10px;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --ease-snap:cubic-bezier(.34,1.56,.64,1);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
 }
-*{box-sizing:border-box;margin:0;padding:0}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
 body{
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  background:var(--bg);
+  font-family:var(--font);
+  background:var(--bg-0);
   color:var(--ink);
   line-height:1.6;
-  padding:28px 16px 80px;
+  min-height:100vh;
+  padding:32px 16px 100px;
   -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
 }
-.wrap{max-width:860px;margin:0 auto}
+::selection{background:rgba(129,140,248,.35);color:#fff}
+
+/* Animated background orbs */
+body::before, body::after{
+  content:'';position:fixed;border-radius:50%;pointer-events:none;
+  z-index:0;filter:blur(100px);will-change:transform;
+}
+body::before{
+  width:640px;height:640px;top:-260px;left:-220px;
+  background:radial-gradient(circle, rgba(99,102,241,.28), transparent 65%);
+  animation:orbA 26s ease-in-out infinite;
+}
+body::after{
+  width:720px;height:720px;bottom:-320px;right:-260px;
+  background:radial-gradient(circle, rgba(139,92,246,.22), transparent 65%);
+  animation:orbB 32s ease-in-out infinite;
+}
+@keyframes orbA{50%{transform:translate(120px,90px) scale(1.12)}}
+@keyframes orbB{50%{transform:translate(-110px,-100px) scale(1.18)}}
+
+.wrap{max-width:880px;margin:0 auto;position:relative;z-index:1}
 .hidden{display:none !important}
 
-/* ---------- headings ---------- */
-.hero{text-align:center;margin-bottom:26px}
+/* Screen transition */
+.screen{animation:screenIn .45s var(--ease)}
+@keyframes screenIn{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:none}
+}
+
+/* ============================================================
+   TYPOGRAPHY & HEADERS
+   ============================================================ */
+.hero{text-align:center;margin-bottom:30px;padding-top:8px}
+.badge{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  padding:7px 14px;border-radius:99px;
+  background:rgba(129,140,248,.10);
+  border:1px solid rgba(129,140,248,.25);
+  color:var(--accent);margin-bottom:18px;
+}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 10px var(--accent);
+  animation:badgePulse 2.4s ease-in-out infinite}
+@keyframes badgePulse{50%{opacity:.4}}
 .hero h1{
-  font-size:1.85rem;letter-spacing:-.02em;font-weight:800;
-  background:linear-gradient(90deg,#4f46e5,#0ea5e9);
+  font-size:clamp(1.7rem, 5vw, 2.4rem);
+  font-weight:800;letter-spacing:-.035em;line-height:1.15;
+  background:linear-gradient(135deg,#c7d2fe 0%,#a5b4fc 30%,#c4b5fd 60%,#67e8f9 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 34px rgba(139,92,246,.35));
+  margin-bottom:10px;
 }
-.hero p{color:var(--muted);font-size:.95rem;margin-top:6px}
+.hero .tagline{
+  color:var(--ink-dim);font-size:.95rem;max-width:440px;margin:0 auto;
+}
+.hero .tagline em{color:var(--ink-faint);font-style:normal}
 
-/* ---------- cards ---------- */
+/* ============================================================
+   CARDS
+   ============================================================ */
 .card{
-  background:var(--card);
+  background:var(--surface);
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
   border:1px solid var(--line);
-  border-radius:16px;
-  padding:24px;
-  box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.12);
+  border-radius:var(--r-lg);
+  padding:26px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.03) inset,
+    0 20px 40px -24px rgba(0,0,0,.6);
+  transition:border-color .3s, box-shadow .3s;
 }
-.card + .card{margin-top:16px}
+.card + .card{margin-top:14px}
 
-/* ---------- start screen ---------- */
-.setting{margin-bottom:22px}
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+.setting{margin-bottom:24px}
 .setting:last-of-type{margin-bottom:0}
 .setting > h3{
-  font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;
-  color:var(--muted);font-weight:700;margin-bottom:10px;
+  font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:11px;
+  display:flex;align-items:center;gap:8px;
 }
+.setting > h3::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,var(--line),transparent);
+}
+
 .segmented{display:flex;gap:8px;flex-wrap:wrap}
 .segmented input{position:absolute;opacity:0;pointer-events:none}
 .segmented label{
-  display:inline-block;padding:9px 16px;border-radius:999px;
-  border:1.5px solid var(--line);background:#fff;cursor:pointer;
-  font-size:.9rem;font-weight:600;color:var(--muted);
-  transition:all .15s ease;user-select:none;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 18px;border-radius:99px;
+  border:1.5px solid var(--line-strong);
+  background:rgba(30,41,59,.4);
+  cursor:pointer;font-size:.9rem;font-weight:600;color:var(--ink-dim);
+  transition:all .25s var(--ease);user-select:none;
 }
-.segmented label:hover{border-color:#c7d2fe;color:var(--accent)}
+.segmented label:hover{border-color:rgba(129,140,248,.5);color:var(--ink);background:rgba(30,41,59,.7)}
 .segmented input:checked + label{
-  background:var(--accent);border-color:var(--accent);color:#fff;
-  box-shadow:0 4px 12px -4px rgba(79,70,229,.5);
+  background:linear-gradient(135deg,rgba(129,140,248,.25),rgba(139,92,246,.2));
+  border-color:var(--accent);color:#fff;
+  box-shadow:0 0 0 4px rgba(129,140,248,.08), 0 8px 20px -8px var(--accent-glow);
 }
-.checkrow{display:flex;align-items:center;gap:10px;font-size:.92rem;color:var(--muted);cursor:pointer}
-.checkrow input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.segmented input:focus-visible + label{outline:2px solid var(--accent);outline-offset:2px}
 
+.checkrow{
+  display:flex;align-items:center;gap:11px;
+  font-size:.93rem;color:var(--ink-dim);cursor:pointer;
+  padding:12px 16px;border-radius:var(--r-sm);
+  border:1.5px solid var(--line-strong);background:rgba(30,41,59,.4);
+  transition:all .2s var(--ease);
+}
+.checkrow:hover{border-color:rgba(129,140,248,.4);background:rgba(30,41,59,.7)}
+.checkrow input{
+  width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;
+}
+.checkrow:has(input:checked){border-color:var(--accent);color:var(--ink)}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  border:1.5px solid var(--line);background:#fff;color:var(--ink);
-  padding:11px 22px;border-radius:11px;font-size:.95rem;font-weight:650;
-  cursor:pointer;transition:all .15s ease;font-family:inherit;
+  border:1.5px solid var(--line-strong);
+  background:rgba(30,41,59,.55);color:var(--ink);
+  padding:12px 22px;border-radius:var(--r-sm);
+  font-size:.94rem;font-weight:650;font-family:inherit;
+  cursor:pointer;transition:all .22s var(--ease);white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
 }
-.btn:hover{border-color:#c7d2fe;color:var(--accent)}
+.btn:hover{border-color:rgba(129,140,248,.55);background:rgba(30,41,59,.9);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none !important}
+
 .btn-primary{
-  background:var(--accent);border-color:var(--accent);color:#fff;
-  box-shadow:0 6px 16px -6px rgba(79,70,229,.6);
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  border-color:transparent;color:#fff;
+  box-shadow:0 8px 24px -10px rgba(99,102,241,.7), 0 1px 0 rgba(255,255,255,.15) inset;
 }
-.btn-primary:hover{background:#4338ca;border-color:#4338ca;color:#fff}
-.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-.btn:disabled:hover{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn-ghost{border-color:transparent;background:transparent;color:var(--muted);padding:8px 12px}
-.btn-ghost:hover{color:var(--accent);background:var(--accent-soft)}
+.btn-primary:hover{
+  background:linear-gradient(135deg,#7679f5,#9d7cf7);
+  box-shadow:0 14px 32px -10px rgba(99,102,241,.85), 0 1px 0 rgba(255,255,255,.2) inset;
+  transform:translateY(-2px);
+}
+.btn-primary:disabled{background:linear-gradient(135deg,#6366f1,#8b5cf6);opacity:.35;box-shadow:none}
+
+.btn-ghost{
+  border-color:transparent;background:transparent;color:var(--ink-faint);
+  padding:9px 14px;font-weight:600;
+}
+.btn-ghost:hover{color:var(--accent);background:rgba(129,140,248,.10);transform:none}
 .btn-block{width:100%}
+.btn-sm{padding:9px 16px;font-size:.86rem}
 
-/* ---------- quiz top bar ---------- */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.counter{font-size:.9rem;color:var(--muted)}
-.counter strong{color:var(--ink)}
-.score{font-size:.85rem;font-weight:700;color:var(--accent);background:var(--accent-soft);
-  padding:5px 13px;border-radius:999px;white-space:nowrap}
-.progress{height:7px;background:#dde5f0;border-radius:99px;overflow:hidden;margin-bottom:20px}
-.progress-fill{height:100%;background:linear-gradient(90deg,#6366f1,#0ea5e9);
-  border-radius:99px;transition:width .3s ease}
-
-/* ---------- question ---------- */
-.qmeta{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.pill{
-  font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
-  padding:4px 10px;border-radius:6px;background:#f1f5f9;color:var(--muted);
+/* ============================================================
+   TOP BAR & PROGRESS
+   ============================================================ */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:14px;flex-wrap:wrap;
 }
-.pill-set{background:var(--accent-soft);color:var(--accent)}
-.qtext{font-size:1.05rem;font-weight:550;margin-bottom:18px;line-height:1.65}
-.qtext code{
-  background:#f1f5f9;color:#0f172a;padding:2px 6px;border-radius:5px;
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+.counter{font-size:.9rem;color:var(--ink-dim)}
+.counter strong{color:var(--ink);font-weight:700}
+.score-pill{
+  font-size:.82rem;font-weight:750;letter-spacing:.01em;
+  background:linear-gradient(135deg,rgba(129,140,248,.18),rgba(139,92,246,.14));
+  border:1px solid rgba(129,140,248,.3);
+  color:var(--accent);padding:6px 14px;border-radius:99px;
+  white-space:nowrap;
+}
+
+.progress{
+  height:6px;background:rgba(148,163,184,.1);
+  border-radius:99px;overflow:hidden;margin-bottom:20px;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.3);
+}
+.progress-fill{
+  height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#6366f1,#8b5cf6,#22d3ee);
+  background-size:200% 100%;
+  animation:shimmerBar 3s ease infinite;
+  transition:width .5s var(--ease);
+  box-shadow:0 0 12px rgba(129,140,248,.5);
+}
+@keyframes shimmerBar{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* ============================================================
+   QUESTION
+   ============================================================ */
+.qmeta{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap}
+.pill{
+  font-size:.68rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;
+  padding:4px 10px;border-radius:6px;
+  background:rgba(148,163,184,.08);color:var(--ink-faint);
   border:1px solid var(--line);
 }
-pre.code{
-  background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:11px;
-  overflow-x:auto;margin:14px 0;font-size:.83rem;line-height:1.65;
-  border:1px solid #1e293b;
+.pill-set{
+  background:rgba(129,140,248,.12);color:var(--accent);
+  border-color:rgba(129,140,248,.22);
 }
-pre.code code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.qtext{
+  font-size:1.03rem;font-weight:550;line-height:1.7;
+  margin-bottom:20px;color:var(--ink);
+}
+.qtext code{
+  background:rgba(129,140,248,.10);color:#c7d2fe;
+  padding:2px 6px;border-radius:5px;
+  font-family:var(--mono);font-size:.86em;
+  border:1px solid rgba(129,140,248,.15);
+}
+pre.code{
+  background:linear-gradient(180deg,#0a0f1c,#080b15);
+  color:#cbd5e1;padding:18px 20px;border-radius:var(--r-md);
+  overflow-x:auto;margin:14px 0;font-size:.82rem;line-height:1.75;
+  border:1px solid rgba(99,102,241,.15);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 4px 12px -6px rgba(0,0,0,.5);
+  position:relative;
+}
+pre.code::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(129,140,248,.4),transparent);
+}
+pre.code code{
+  font-family:var(--mono);color:inherit;background:none;border:none;padding:0;
+}
+pre.code::-webkit-scrollbar{height:8px}
+pre.code::-webkit-scrollbar-track{background:transparent}
+pre.code::-webkit-scrollbar-thumb{background:rgba(129,140,248,.25);border-radius:99px}
+pre.code::-webkit-scrollbar-thumb:hover{background:rgba(129,140,248,.45)}
 
-/* ---------- options ---------- */
+/* ============================================================
+   OPTIONS
+   ============================================================ */
 .options{display:flex;flex-direction:column;gap:9px}
 .opt{
   display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;
-  padding:14px 16px;border-radius:11px;border:1.5px solid var(--line);
-  background:#fff;cursor:pointer;font-family:inherit;font-size:.95rem;
-  color:var(--ink);line-height:1.55;transition:all .13s ease;
+  padding:15px 17px;border-radius:var(--r-sm);
+  border:1.5px solid var(--line-strong);
+  background:rgba(30,41,59,.35);
+  cursor:pointer;font-family:inherit;font-size:.94rem;
+  color:var(--ink);line-height:1.55;
+  transition:all .18s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+  position:relative;overflow:hidden;
 }
-.opt:not(:disabled):hover{border-color:#c7d2fe;background:#fafbff}
+.opt:not(:disabled):hover{
+  border-color:rgba(129,140,248,.5);
+  background:rgba(30,41,59,.7);
+  transform:translateX(2px);
+}
+.opt:not(:disabled):active{transform:scale(.99)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
 .mark{
-  flex:0 0 26px;height:26px;border-radius:7px;background:#f1f5f9;color:var(--muted);
+  flex:0 0 26px;height:26px;border-radius:7px;
+  background:rgba(148,163,184,.12);color:var(--ink-faint);
   display:flex;align-items:center;justify-content:center;
-  font-size:.78rem;font-weight:800;transition:all .13s ease;
+  font-size:.76rem;font-weight:800;
+  transition:all .22s var(--ease-snap);
 }
-.opt.selected{border-color:var(--accent);background:var(--accent-soft)}
-.opt.selected .mark{background:var(--accent);color:#fff}
-.opt.correct{border-color:#86efac;background:var(--green-soft)}
-.opt.correct .mark{background:var(--green);color:#fff}
-.opt.wrong{border-color:#fca5a5;background:var(--red-soft)}
-.opt.wrong .mark{background:var(--red);color:#fff}
+.opt-text{flex:1;padding-top:1px}
+
+.opt.selected{
+  border-color:var(--accent);
+  background:linear-gradient(135deg,rgba(129,140,248,.14),rgba(139,92,246,.10));
+  box-shadow:0 0 0 3px rgba(129,140,248,.08);
+}
+.opt.selected .mark{
+  background:var(--accent);color:#0f172a;
+  transform:scale(1.05);
+  box-shadow:0 0 16px rgba(129,140,248,.5);
+}
+.opt.correct{
+  border-color:var(--ok);
+  background:var(--ok-soft);
+  box-shadow:0 0 0 3px rgba(52,211,153,.08);
+  animation:correctPulse .7s var(--ease);
+}
+.opt.correct .mark{
+  background:var(--ok);color:#052e1f;
+  box-shadow:0 0 16px var(--ok-glow);
+}
+.opt.wrong{
+  border-color:var(--bad);
+  background:var(--bad-soft);
+  box-shadow:0 0 0 3px rgba(251,113,133,.08);
+  animation:shake .45s var(--ease);
+}
+.opt.wrong .mark{
+  background:var(--bad);color:#4c0519;
+  box-shadow:0 0 16px var(--bad-glow);
+}
 .opt:disabled{cursor:default}
 
-/* ---------- feedback ---------- */
-.feedback{margin-top:18px;padding:16px 18px;border-radius:12px;font-size:.92rem}
-.feedback.ok{background:var(--green-soft);border:1px solid #bbf7d0}
-.feedback.no{background:var(--red-soft);border:1px solid #fecaca}
-.fb-title{font-weight:800;margin-bottom:6px;font-size:.95rem}
-.feedback.ok .fb-title{color:var(--green)}
-.feedback.no .fb-title{color:var(--red)}
-.fb-answer{margin-bottom:8px}
-.fb-explain{color:#334155;line-height:1.65}
+@keyframes correctPulse{
+  0%{box-shadow:0 0 0 3px rgba(52,211,153,.08)}
+  40%{box-shadow:0 0 0 8px rgba(52,211,153,.06), 0 0 20px rgba(52,211,153,.3)}
+  100%{box-shadow:0 0 0 3px rgba(52,211,153,.08)}
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-5px)}
+  60%{transform:translateX(5px)}
+  80%{transform:translateX(-3px)}
+}
+
+/* ============================================================
+   FEEDBACK
+   ============================================================ */
+.feedback{
+  margin-top:20px;padding:18px 20px;border-radius:var(--r-md);
+  animation:fbIn .4s var(--ease);
+  border:1px solid;
+}
+@keyframes fbIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:none}
+}
+.feedback.ok{
+  background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(52,211,153,.05));
+  border-color:rgba(52,211,153,.3);
+}
+.feedback.no{
+  background:linear-gradient(135deg,rgba(244,63,94,.12),rgba(251,113,133,.05));
+  border-color:rgba(251,113,133,.3);
+}
+.fb-title{
+  font-weight:800;font-size:.98rem;margin-bottom:8px;
+  display:flex;align-items:center;gap:8px;
+}
+.feedback.ok .fb-title{color:var(--ok)}
+.feedback.no .fb-title{color:var(--bad)}
+.fb-answer{margin-bottom:10px;font-size:.92rem;color:var(--ink)}
+.fb-answer strong{color:var(--ink);font-weight:700}
+.fb-explain{
+  color:#b8c4d6;line-height:1.7;font-size:.9rem;
+}
 .fb-explain code{
-  background:rgba(255,255,255,.75);padding:1px 5px;border-radius:4px;
-  font-family:ui-monospace,monospace;font-size:.88em;
+  background:rgba(129,140,248,.10);color:#c7d2fe;
+  padding:1px 5px;border-radius:4px;
+  font-family:var(--mono);font-size:.88em;
+  border:1px solid rgba(129,140,248,.12);
 }
 
-/* ---------- actions ---------- */
-.actions{margin-top:20px;display:flex;justify-content:flex-end;gap:10px}
-
-/* ---------- results ---------- */
-.score-hero{text-align:center;padding:8px 0 22px}
-.score-ring{
-  width:140px;height:140px;margin:0 auto 16px;border-radius:50%;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:conic-gradient(var(--accent) 0deg, var(--accent) var(--deg,0deg), #e8eef8 var(--deg,0deg));
-  position:relative;
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+.actions{
+  margin-top:22px;display:flex;justify-content:flex-end;
+  gap:10px;flex-wrap:wrap;
 }
-.score-ring::after{
-  content:'';position:absolute;inset:11px;background:#fff;border-radius:50%;
-}
-.score-ring span{position:relative;z-index:1}
-.score-pct{font-size:2rem;font-weight:800;line-height:1}
-.score-sub{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-top:2px}
-.score-line{font-size:1.05rem;font-weight:650}
-.score-msg{color:var(--muted);font-size:.92rem;margin-top:4px}
+.actions-center{justify-content:center}
 
-.review-head-bar{
+/* Keyboard hint */
+.kbd-hint{
+  margin-top:14px;text-align:center;font-size:.78rem;
+  color:var(--ink-faint);opacity:.7;
+}
+.kbd-hint kbd{
+  display:inline-block;padding:1px 6px;border-radius:4px;
+  background:rgba(148,163,184,.1);border:1px solid var(--line-strong);
+  font-family:var(--mono);font-size:.74rem;color:var(--ink-dim);
+  margin:0 1px;
+}
+
+/* ============================================================
+   RESULTS
+   ============================================================ */
+.score-hero{text-align:center;padding:10px 0 26px}
+.score-wrap{
+  position:relative;width:160px;height:160px;margin:0 auto 20px;
+}
+.score-ring{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{stroke:rgba(148,163,184,.1)}
+.ring-fill{
+  stroke:url(#ringGrad);
+  stroke-linecap:round;
+  transition:stroke-dashoffset 1.4s var(--ease);
+  filter:drop-shadow(0 0 8px rgba(129,140,248,.5));
+}
+.score-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.score-pct{
+  font-size:2.4rem;font-weight:800;letter-spacing:-.03em;
+  line-height:1;
+  background:linear-gradient(135deg,#c7d2fe,#a5b4fc,#67e8f9);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.score-lbl{
+  font-size:.68rem;font-weight:750;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-faint);margin-top:4px;
+}
+.score-line{font-size:1.08rem;font-weight:700;margin-bottom:6px}
+.score-line strong{
+  background:linear-gradient(135deg,#a5b4fc,#c4b5fd);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.score-msg{color:var(--ink-dim);font-size:.92rem;max-width:420px;margin:0 auto}
+
+/* Review list */
+.review-head{
   display:flex;align-items:center;justify-content:space-between;
-  gap:12px;margin:26px 0 14px;flex-wrap:wrap;
+  gap:12px;margin:30px 0 16px;flex-wrap:wrap;
 }
-.review-head-bar h2{font-size:1.1rem;font-weight:800}
+.review-head h2{font-size:1.08rem;font-weight:800;letter-spacing:-.01em}
+.filter-row{display:flex;gap:7px}
 
 .review-item{
-  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);
-  border-radius:12px;padding:18px 20px;margin-bottom:12px;
-  box-shadow:0 1px 2px rgba(15,23,42,.03);
+  background:var(--surface);backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);
+  border-left:3px solid var(--line-strong);
+  border-radius:var(--r-md);padding:20px 22px;margin-bottom:12px;
+  box-shadow:0 4px 12px -6px rgba(0,0,0,.4);
+  animation:screenIn .35s var(--ease) backwards;
 }
-.review-item.ok{border-left-color:#22c55e}
-.review-item.no{border-left-color:#ef4444}
-.review-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-.tick{font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-.tick.ok{color:var(--green)}
-.tick.no{color:var(--red)}
-.review-opt{
-  pointer-events:none;padding:10px 14px;font-size:.9rem;margin-top:7px;cursor:default;
-}
-.review-opt .mark{flex-basis:24px;height:24px;font-size:.72rem}
-.explain{
-  margin-top:12px;padding:12px 15px;background:#f8fafc;border-radius:9px;
-  font-size:.88rem;color:#475569;line-height:1.65;border:1px solid var(--line);
-}
-.explain code{
-  background:#eef2f7;padding:1px 5px;border-radius:4px;
-  font-family:ui-monospace,monospace;font-size:.88em;
-}
-.filter-row{display:flex;gap:8px}
+.review-item:nth-child(1){animation-delay:.02s}
+.review-item:nth-child(2){animation-delay:.04s}
+.review-item:nth-child(3){animation-delay:.06s}
+.review-item:nth-child(4){animation-delay:.08s}
+.review-item:nth-child(5){animation-delay:.1s}
+.review-item.ok{border-left-color:var(--ok)}
+.review-item.no{border-left-color:var(--bad)}
 
-/* browse */
+.review-top{
+  display:flex;align-items:center;gap:9px;margin-bottom:11px;flex-wrap:wrap;
+}
+.tick{
+  font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.tick.ok{color:var(--ok)}
+.tick.no{color:var(--bad)}
+
+.review-opt{
+  pointer-events:none;padding:11px 15px;font-size:.9rem;
+  margin-top:7px;cursor:default;transform:none !important;
+}
+.review-opt:hover{transform:none !important}
+.review-opt .mark{flex-basis:24px;height:24px;font-size:.72rem}
+
+.explain{
+  margin-top:13px;padding:14px 16px;
+  background:rgba(15,20,33,.6);border-radius:var(--r-sm);
+  font-size:.88rem;color:#b8c4d6;line-height:1.7;
+  border:1px solid var(--line);
+}
+.explain strong{color:var(--ink);font-weight:700}
+.explain code{
+  background:rgba(129,140,248,.10);color:#c7d2fe;
+  padding:1px 5px;border-radius:4px;
+  font-family:var(--mono);font-size:.88em;
+  border:1px solid rgba(129,140,248,.12);
+}
+
+.empty-state{
+  text-align:center;padding:44px 20px;color:var(--ink-faint);
+  font-size:.95rem;
+}
+.empty-state .emoji{font-size:2rem;display:block;margin-bottom:10px}
+
+/* ============================================================
+   BROWSE
+   ============================================================ */
 .browse-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 
-@media (max-width:560px){
-  body{padding:16px 10px 60px}
-  .card{padding:18px;border-radius:14px}
-  .hero h1{font-size:1.4rem}
-  .qtext{font-size:1rem}
-  .topbar{flex-wrap:wrap}
-  .btn{padding:10px 16px;font-size:.9rem}
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+.confetti-piece{
+  position:fixed;top:-20px;width:9px;height:14px;
+  z-index:9999;pointer-events:none;border-radius:2px;
+  animation:confettiFall var(--dur) ease-in forwards;
+  animation-delay:var(--delay);
+}
+@keyframes confettiFall{
+  to{
+    top:105vh;
+    transform:rotate(720deg) translateX(var(--drift));
+    opacity:.9;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:600px){
+  body{padding:20px 12px 80px}
+  .card{padding:20px;border-radius:16px}
+  .hero h1{font-size:1.55rem}
+  .hero .tagline{font-size:.88rem}
+  .qtext{font-size:.97rem}
+  .opt{padding:13px 15px;font-size:.9rem}
+  .topbar{font-size:.85rem}
+  .score-pill{font-size:.78rem;padding:5px 11px}
+  .actions{justify-content:stretch}
+  .actions .btn{flex:1}
+  .score-wrap{width:140px;height:140px}
+  .score-pct{font-size:2rem}
+  pre.code{font-size:.76rem;padding:14px 16px}
+  .review-item{padding:16px 18px}
+  .review-head h2{font-size:1rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
 }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- ================= START ================= -->
-  <section id="screen-start">
+  <!-- ===================== START ===================== -->
+  <section id="screen-start" class="screen">
     <div class="hero">
-      <h1>CS2A · Object Oriented Programming</h1>
-      <p>Final Exam Review · Set A + Set B · 100 items</p>
+      <span class="badge">CS2A · Final Exam Review</span>
+      <h1>Object Oriented Programming</h1>
+      <p class="tagline">Set A + Set B · 100 items. <em>Final exam na. Kaya mo 'yan — review muna bago mag-guess.</em></p>
     </div>
 
     <div class="card">
@@ -243,13 +600,13 @@ pre.code code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
       <div class="setting">
         <h3>Mode</h3>
         <div class="segmented">
-          <input type="radio" name="mode" id="mode-practice" value="practice" checked><label for="mode-practice">Practice · instant feedback</label>
-          <input type="radio" name="mode" id="mode-exam" value="exam"><label for="mode-exam">Exam · score at the end</label>
+          <input type="radio" name="mode" id="mode-practice" value="practice" checked><label for="mode-practice">⚡ Practice · instant feedback</label>
+          <input type="radio" name="mode" id="mode-exam" value="exam"><label for="mode-exam">🎯 Exam · score at the end</label>
         </div>
       </div>
 
       <div class="setting">
-        <label class="checkrow"><input type="checkbox" id="shuffle"> Shuffle question order</label>
+        <label class="checkrow"><input type="checkbox" id="shuffle"> 🔀 Shuffle question order</label>
       </div>
 
       <div class="actions">
@@ -258,34 +615,34 @@ pre.code code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     </div>
 
     <div class="card" style="text-align:center">
-      <p style="color:var(--muted);font-size:.9rem;margin-bottom:14px">
-        Want to read first? Browse every question with the correct answer and explanation shown.
+      <p style="color:var(--ink-dim);font-size:.9rem;margin-bottom:16px">
+        Gusto mo munang mag-basa? Browse every question with the correct answer and explanation.
       </p>
       <button class="btn" id="browse-btn">📖 Browse all answers</button>
     </div>
   </section>
 
-  <!-- ================= QUIZ ================= -->
-  <section id="screen-quiz" class="hidden">
+  <!-- ===================== QUIZ ===================== -->
+  <section id="screen-quiz" class="screen hidden">
     <div id="quiz-body"></div>
   </section>
 
-  <!-- ================= RESULTS ================= -->
-  <section id="screen-results" class="hidden">
+  <!-- ===================== RESULTS ===================== -->
+  <section id="screen-results" class="screen hidden">
     <div id="results-body"></div>
   </section>
 
-  <!-- ================= BROWSE ================= -->
-  <section id="screen-browse" class="hidden">
+  <!-- ===================== BROWSE ===================== -->
+  <section id="screen-browse" class="screen hidden">
     <div class="topbar">
       <button class="btn btn-ghost" id="browse-back">← Back</button>
       <div class="counter">Answer key</div>
-      <div class="score">Study mode</div>
+      <div class="score-pill">Study mode</div>
     </div>
     <div class="browse-tools">
-      <button class="btn" data-bset="all">All</button>
-      <button class="btn" data-bset="A">Set A</button>
-      <button class="btn" data-bset="B">Set B</button>
+      <button class="btn btn-sm" data-bset="all">All</button>
+      <button class="btn btn-sm" data-bset="A">Set A</button>
+      <button class="btn btn-sm" data-bset="B">Set B</button>
     </div>
     <div id="browse-body"></div>
   </section>
@@ -297,6 +654,7 @@ pre.code code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
    HELPERS
    ===================================================================== */
 const $ = id => document.getElementById(id);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
 const code = s => '<pre class="code"><code>' +
   s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') +
@@ -311,12 +669,20 @@ const shuffleArr = a => {
   return a;
 };
 
+/* ---------- Filipino humour sprinkles ---------- */
+const H = {
+  correct: ['Tama! Sana all ganito. ✅','Ayos! Galing. 👏','Correct! Laban lang.','Tama — pasado ka na niyan.','Solid. Ganyan dapat!'],
+  wrong: ['Aray ko po. 😅','Sabi na nga ba eh…','Okay lang, gets mo na sa explanation?','Hmm, hindi \'to. Pero next time, sure na.','Malapit na. Basa lang ng why.'],
+  perfect: ['Wala kang tapon! Perfect! 🏆','Sabi ko na nga ba, pasado ka na! 🎉','Ang galing — parang si Sir Allan na ang nag-exam!'],
+  high: ['Solid \'to. Konti na lang, perfect na. 🔥','Ang galing! Ready ka na sa exam.'],
+  mid: ['Pwede na \'to. Konti na lang, laban lang. 💪','Semi-solid. Review pa nang konti.'],
+  low: ['Sabaw muna ngayon, pero kaya pa \'yan. Isa pang try!','Wag kang susuko. Basa lang ng explanation, pasado ka na next time. 💪']
+};
+
 /* =====================================================================
-   QUESTION BANK  —  Set B first, then Set A
+   QUESTION BANK (same as before, unchanged)
    ===================================================================== */
 const QUESTIONS = [
-
-/* ==================== SET B ==================== */
 { id:'B1', set:'B', type:'mc',
   q:'Inside a constructor, what does the expression <code>this.name</code> refer to?',
   options:[
@@ -327,21 +693,18 @@ const QUESTIONS = [
   answer:3,
   explain:'<code>this</code> is a reference to the object the constructor is building. So <code>this.name</code> is that object’s own <code>name</code> field — the standard way to tell the field apart from a parameter with the same name. It is per-object (not shared), and it is not a copy.'
 },
-
 { id:'B2', set:'B', type:'mc',
   q:'A class declares the fields <code>private String course;</code>, <code>private int units;</code>, and <code>private boolean paid;</code> with no starting values, and nothing ever sets them. What do the three fields hold in a new object?',
   options:['null, 0, and false','an empty String, 0, and false','null, -1, and true','nothing; the code will not compile'],
   answer:0,
   explain:'Java gives every field a default value: object references (String included) get <code>null</code>, numeric types get <code>0</code>, and <code>boolean</code> gets <code>false</code>. An empty String is only created when you explicitly write <code>""</code>.'
 },
-
 { id:'B3', set:'B', type:'tf',
   q:'A static method of a class may read an instance field such as <code>name</code> directly, without going through any object.',
   options:['True','False'],
   answer:1,
   explain:'Static members belong to the class, not to any single object, so there is no <code>this</code> inside them. A static method must be handed an object reference (e.g. <code>obj.name</code>) before it can touch an instance field.'
 },
-
 { id:'B4', set:'B', type:'mc',
   q:'Which reason best explains why a class keeps its fields private and offers public methods instead?',
   options:[
@@ -352,7 +715,6 @@ const QUESTIONS = [
   answer:2,
   explain:'That is encapsulation. Private fields stop outside code from writing arbitrary values, and public methods become the single gateway where the rules and validation live.'
 },
-
 { id:'B5', set:'B', type:'mc',
   q:'The statements below run inside main. What do they print?' +
     code(`String a = "BSIT";
@@ -363,7 +725,6 @@ System.out.println((a == b) + " " + a.equals(b) + " " + (b == c));`),
   answer:2,
   explain:'<code>==</code> compares references. <code>a</code> is a literal from the string pool while <code>b</code> is a brand-new object on the heap, so <code>a == b</code> is false. <code>equals</code> compares the characters, so <code>a.equals(b)</code> is true. <code>c</code> was assigned <code>b</code>, so both point at the same object and <code>b == c</code> is true.'
 },
-
 { id:'B6', set:'B', type:'mc',
   q:'The statements after the class run inside main. What do they print?' +
     code(`class Room {
@@ -385,7 +746,6 @@ System.out.println(a.name + a.seats + " " + b.name + b.seats);`),
   answer:3,
   explain:'Constructor chaining: <code>Room()</code> calls <code>this("Lab", 30)</code>, and <code>Room(String)</code> calls <code>this(name, 40)</code>. So <code>a</code> is Lab / 30 and <code>b</code> is AVR / 40. Note <code>a.name + a.seats</code> is string concatenation, giving "Lab30".'
 },
-
 { id:'B7', set:'B', type:'mc',
   q:'The statements after the class run inside main. What do they print?' +
     code(`class Grade {
@@ -408,7 +768,6 @@ System.out.println(g.getScore() + " " + ok);`),
   answer:3,
   explain:'<code>setScore(88)</code> stores 88 and returns true, so <code>&&</code> moves on to <code>setScore(120)</code>, which returns false (out of range) — making <code>ok</code> false. Then <code>setScore(-5)</code> is rejected, so the score stays 88.'
 },
-
 { id:'B8', set:'B', type:'mc',
   q:'The call <code>new Cart().add("Pen")</code> throws a <code>NullPointerException</code>. What causes it?' +
     code(`class Cart {
@@ -426,7 +785,6 @@ System.out.println(g.getScore() + " " + ok);`),
   answer:0,
   explain:'A field of type <code>ArrayList</code> is a reference. It was declared but never assigned, so it holds <code>null</code>, and <code>items.add(...)</code> dereferences null. Fix: <code>private ArrayList&lt;String&gt; items = new ArrayList&lt;&gt;();</code>'
 },
-
 { id:'B9', set:'B', type:'mc',
   q:'Three Visitor objects are created, and every <code>getId()</code> returns 1 instead of 1, 2, and 3. What is the cause and the fix?' +
     code(`class Visitor {
@@ -448,7 +806,6 @@ System.out.println(g.getScore() + " " + ok);`),
   answer:0,
   explain:'<code>count</code> is an <em>instance</em> field, so every Visitor gets its own copy starting at 0 — every id becomes 1. Making <code>count</code> <code>static</code> shares it across all objects so it keeps increasing.'
 },
-
 { id:'B10', set:'B', type:'mc',
   q:'Student only accepts grades through <code>addGrade(int)</code>, which refuses values outside 0 to 100. Version A of <code>getGrades()</code> returns the private <code>ArrayList</code> itself. Version B returns <code>new ArrayList&lt;&gt;(grades)</code>. Which version is better?',
   options:[
@@ -459,7 +816,6 @@ System.out.println(g.getScore() + " " + ok);`),
   answer:3,
   explain:'Version B returns a <em>defensive copy</em>. Callers can only change grades through <code>addGrade</code>, which enforces 0–100. Version A hands out the real list, so the validation can be bypassed with <code>getGrades().add(999)</code>.'
 },
-
 { id:'B11', set:'B', type:'mc',
   q:'A Library holds Book objects. Books are bought separately, may move to another library, and must stay in the catalog if one library closes. A teammate proposes composition, with Library creating its own books in its constructor. Which judgment is correct?',
   options:[
@@ -470,7 +826,6 @@ System.out.println(g.getScore() + " " + ok);`),
   answer:0,
   explain:'Aggregation (has-a, weak ownership): the parts are created outside, can be shared or moved, and survive the whole. Composition would mean the Library creates and owns the books, and they die with it.'
 },
-
 { id:'B12', set:'B', type:'mc',
   q:'A Student ID must be set once when the object is built, must never change afterward, and must be readable by outside code. Which set of members fits?',
   options:[
@@ -481,7 +836,6 @@ System.out.println(g.getScore() + " " + ok);`),
   answer:2,
   explain:'Set once → <code>final</code>; never changes → no setter; readable outside → private field with a public getter. A <code>static</code> field would be shared by every student instead of belonging to each one.'
 },
-
 { id:'B13', set:'B', type:'mc',
   q:'A Gradebook must keep a list of scores, accept only scores from 0 to 100, and report the average. Which design follows encapsulation?',
   options:[
@@ -492,28 +846,24 @@ System.out.println(g.getScore() + " " + ok);`),
   answer:3,
   explain:'Option D keeps the list private and funnels every change through <code>addScore</code>, which enforces 0–100. <code>getAverage()</code> reads the private data from inside the class, where it is allowed.'
 },
-
 { id:'B14', set:'B', type:'mc',
   q:'Which keyword makes the class Cashier a subclass of Employee?',
   options:['<code>implements</code>','<code>extends</code>','<code>inherits</code>','<code>super</code>'],
   answer:1,
   explain:'<code>extends</code> creates a subclass of a class. <code>implements</code> is for interfaces; <code>super</code> calls the parent’s constructor or members; <code>inherits</code> is not a Java keyword.'
 },
-
 { id:'B15', set:'B', type:'mc',
   q:'Which class is the direct or indirect parent of every Java class?',
   options:['<code>Object</code>','<code>Class</code>','<code>Main</code>','<code>String</code>'],
   answer:0,
   explain:'<code>java.lang.Object</code> is the root of the class hierarchy. Every class that does not say <code>extends</code> implicitly extends Object.'
 },
-
 { id:'B16', set:'B', type:'tf',
   q:'If class Receipt is declared <code>final</code>, then <code>class OfficialReceipt extends Receipt</code> fails to compile.',
   options:['True','False'],
   answer:0,
   explain:'True. A <code>final</code> class cannot be extended — the compiler rejects it with “cannot inherit from final Receipt”.'
 },
-
 { id:'B17', set:'B', type:'mc',
   q:'Which pair passes the is-a test, so that inheritance is a good fit?',
   options:[
@@ -524,7 +874,6 @@ System.out.println(g.getScore() + " " + ok);`),
   answer:1,
   explain:'Is-a: a cashier <em>is a kind of</em> employee. The others are has-a (Car–Engine) or uses-a (Student–Course, Printer–Receipt).'
 },
-
 { id:'B18', set:'B', type:'mc',
   q:'The statements after the classes run inside main. What do they print?' +
     code(`class Report {
@@ -541,7 +890,6 @@ System.out.println(r.title() + " / " + new Report().title());`),
   answer:2,
   explain:'<code>r</code> is declared Report but actually holds a GradeReport, so the override runs → "Grades Report". A plain <code>new Report()</code> returns "Report".'
 },
-
 { id:'B19', set:'B', type:'mc',
   q:'The statements after the classes run inside main. What do they print?' +
     code(`class Person { }
@@ -558,7 +906,6 @@ System.out.println(count);`),
   answer:0,
   explain:'<code>instanceof</code> is true for the class and every subclass. Scholar extends Student extends Person, so both Students and the Scholar match — only the plain Person does not → 3.'
 },
-
 { id:'B20', set:'B', type:'mc',
   q:'The compiler picks an overload, and the real object picks an override. The statements after the classes run inside main. What do they print?' +
     code(`class Pet {
@@ -577,7 +924,6 @@ System.out.println(a.greet(b) + " " + b.greet(a));`),
   answer:3,
   explain:'Overloads are chosen by the compiler from the <em>declared</em> types; overrides are chosen by the JVM from the <em>real</em> objects. <code>a</code> is declared Pet, so <code>a.greet(b)</code> calls <code>Pet.greet(Pet)</code>. And <code>b.greet(a)</code> also picks <code>Pet.greet(Pet)</code>, because <code>a</code> is statically a Pet and cannot match <code>greet(Cat)</code> — <code>Cat.greet(Cat)</code> is an overload, not an override. Inside, <code>p.sound()</code> is virtual → "meow". So both print <code>pet:meow</code>.'
 },
-
 { id:'B21', set:'B', type:'mc',
   q:'Student fails to compile with the message <code>constructor Person in class Person cannot be applied to given types</code>. What is the cause?' +
     code(`class Person {
@@ -598,7 +944,6 @@ class Student extends Person {
   answer:1,
   explain:'Every constructor starts with an implicit <code>super();</code>. Person only has <code>Person(String)</code>, so the no-argument call fails. Fix: put <code>super(name);</code> as the first line of the Student constructor.'
 },
-
 { id:'B22', set:'B', type:'mc',
   q:'Calling <code>new Savings().balance()</code> ends with a <code>StackOverflowError</code>. What is the cause?' +
     code(`class Account {
@@ -616,7 +961,6 @@ class Savings extends Account {
   answer:3,
   explain:'Inside <code>Savings.balance()</code>, the name <code>balance()</code> resolves to the method you are already in — infinite recursion. Write <code>return super.balance() + 50;</code>.'
 },
-
 { id:'B23', set:'B', type:'mc',
   q:'A GradeHistory must let callers only add a grade and read the latest one. Design A declares <code>class GradeHistory extends ArrayList&lt;Integer&gt;</code>. Design B keeps a private <code>ArrayList&lt;Integer&gt;</code> field and offers <code>add</code> and <code>latest</code>. Which design is better?',
   options:[
@@ -627,7 +971,6 @@ class Savings extends Account {
   answer:0,
   explain:'Design B (composition over inheritance). Extending ArrayList exposes the whole list API — insert at any index, remove, clear — so callers can break the rules. Design B exposes only <code>add</code> and <code>latest</code>.'
 },
-
 { id:'B24', set:'B', type:'mc',
   q:'A list may hold both Person and Student objects. A teammate writes <code>Person p = list.get(i); Student s = (Student) p; System.out.println(s.getCourse());</code>. Which review comment is correct?',
   options:[
@@ -638,7 +981,6 @@ class Savings extends Account {
   answer:2,
   explain:'A downcast only succeeds when the object really is a Student. A plain Person in the list throws <code>ClassCastException</code>, so guard it with <code>instanceof</code> first (or better, use a polymorphic method).'
 },
-
 { id:'B25', set:'B', type:'mc',
   q:'Every vehicle pays 20 pesos per hour, motorcycles pay half that, and trucks pay double plus 100. More vehicle types will be added later. Which design fits?',
   options:[
@@ -649,7 +991,6 @@ class Savings extends Account {
   answer:1,
   explain:'Polymorphism: one common Vehicle with an overridable <code>fee()</code> lets each subclass supply its own rate, and a new type means a new subclass — no existing code changes.'
 },
-
 { id:'B26', set:'B', type:'mc',
   q:'Person has a private <code>name</code> field and <code>public String toString() { return name; }</code>. Student adds a <code>course</code> field and must print <code>name (course)</code> without repeating Person’s code. Which method should Student declare?',
   options:[
@@ -660,7 +1001,6 @@ class Savings extends Account {
   answer:2,
   explain:'<code>super.toString()</code> reuses Person’s version. Option A cannot see the private <code>name</code> field; option B would call itself forever; option D drops the <code>public</code> modifier, which is a compile error when reducing visibility.'
 },
-
 { id:'B27', set:'B', type:'mc',
   q:'Shape is declared as <code>abstract class Shape</code>. What happens to the statement <code>Shape s = new Shape();</code>?',
   options:[
@@ -671,21 +1011,18 @@ class Savings extends Account {
   answer:1,
   explain:'An abstract class cannot be instantiated — <code>new Shape()</code> is a compile-time error. You may still declare a reference of that type and point it at a concrete subclass.'
 },
-
 { id:'B28', set:'B', type:'mc',
   q:'An interface declares <code>double area();</code> with no body and no modifiers. Which modifiers does Java add to it automatically?',
   options:['<code>private abstract</code>','<code>public static</code>','<code>protected final</code>','<code>public abstract</code>'],
   answer:3,
   explain:'Interface methods are implicitly <code>public abstract</code>, which is why an implementing class must write <code>public</code> on its version.'
 },
-
 { id:'B29', set:'B', type:'tf',
   q:'An abstract method may have a body, as in <code>abstract double area() { return 0; }</code>.',
   options:['True','False'],
   answer:1,
   explain:'False. An abstract method is a signature with no body. Combining <code>abstract</code> with a body is a compile error.'
 },
-
 { id:'B30', set:'B', type:'mc',
   q:'Receipt and Transcript are unrelated classes, but both implement the interface <code>Printable</code>. What does this give the program?',
   options:[
@@ -696,7 +1033,6 @@ class Savings extends Account {
   answer:1,
   explain:'An interface gives unrelated classes a common type. A loop over <code>Printable</code> can call <code>print()</code> without knowing (or caring) whether the object is a Receipt or a Transcript.'
 },
-
 { id:'B31', set:'B', type:'mc',
   q:'The statements after the types run inside main. What do they print?' +
     code(`interface Shape { double area(); }
@@ -717,7 +1053,6 @@ System.out.println(sum);`),
   answer:1,
   explain:'Square(2) → 4.0, Circle → 3.0, Square(1) → 1.0. The sum is 4 + 3 + 1 = 8.0. (The printed exam sheet accidentally listed 8.0 twice — the answer is 8.0.)'
 },
-
 { id:'B32', set:'B', type:'mc',
   q:'The statement after the classes runs inside main. What does it print?' +
     code(`abstract class Shape {
@@ -735,7 +1070,6 @@ new Box().show();`),
   answer:0,
   explain:'Superclass constructors run first: Shape() prints "shape ", then Box() prints "box ", then <code>show()</code> prints <code>name()</code> → "BOX".'
 },
-
 { id:'B33', set:'B', type:'mc',
   q:'The statements after the types run inside main. What do they print?' +
     code(`interface Payable { double due(); }
@@ -753,7 +1087,6 @@ System.out.println(p.due() * (1 - d.rate()) + " " + (p == d));`),
   answer:2,
   explain:'<code>p</code> and <code>d</code> both refer to the same Fee object, so <code>p == d</code> is true. 2000 × (1 − 0.25) = 1500.0.'
 },
-
 { id:'B34', set:'B', type:'mc',
   q:'Receipt fails to compile with <code>Receipt is not abstract and does not override abstract method getAmountDue() in Payable</code>. Which change fixes it and keeps both interfaces?' +
     code(`interface Printable { void print(); }
@@ -769,7 +1102,6 @@ class Receipt implements Printable, Payable {
   answer:0,
   explain:'A concrete class that implements an interface must supply a body for every abstract method it inherits. Only <code>getAmountDue()</code> is missing, so implementing it (as <code>public</code>) fixes the error.'
 },
-
 { id:'B35', set:'B', type:'mc',
   q:'Kiosk fails to compile with <code>Kiosk inherits unrelated defaults for snap()</code>. What is the cause and the fix?' +
     code(`interface Camera {
@@ -787,7 +1119,6 @@ class Kiosk implements Camera, Copier { }`),
   answer:1,
   explain:'Two inherited defaults with the same signature create a conflict. The class must override <code>snap()</code> itself, and can pick a specific version with <code>Camera.super.snap()</code> or <code>Copier.super.snap()</code>.'
 },
-
 { id:'B36', set:'B', type:'mc',
   q:'Every Report subclass must supply its own <code>body()</code> text. Option 1 declares <code>abstract String body();</code> in the abstract class Report. Option 2 gives Report a normal <code>body()</code> that returns an empty String. Which option is better?',
   options:[
@@ -798,7 +1129,6 @@ class Kiosk implements Camera, Copier { }`),
   answer:2,
   explain:'An abstract method turns a forgotten implementation into a compile-time error. A silent empty default hides the mistake until someone runs the program and gets a blank report.'
 },
-
 { id:'B37', set:'B', type:'mc',
   q:'Receipt, Transcript, and Memo all implement <code>Printable</code>. Signature A is <code>void printAll(ArrayList&lt;Receipt&gt; docs)</code>. Signature B is <code>void printAll(List&lt;Printable&gt; docs)</code>. Which signature is the better design?',
   options:[
@@ -809,7 +1139,6 @@ class Kiosk implements Camera, Copier { }`),
   answer:1,
   explain:'Signature B programs to the abstraction. <code>List&lt;Printable&gt;</code> accepts a list of Receipts, of Transcripts, of Memos, or a mixed list — anything Printable. Signature A is locked to Receipt.'
 },
-
 { id:'B38', set:'B', type:'mc',
   q:'A Subject class has an <code>int units</code> field. <code>Arrays.sort</code> must order Subject objects from the fewest units to the most. Which declaration fits?',
   options:[
@@ -820,7 +1149,6 @@ class Kiosk implements Camera, Copier { }`),
   answer:0,
   explain:'<code>Comparable</code> is an interface → <code>implements</code>. <code>compareTo</code> must return an <code>int</code>, and <code>Integer.compare(units, other.units)</code> puts the smaller value first (ascending). The third option reverses the order; the fourth returns a boolean, which will not compile.'
 },
-
 { id:'B39', set:'B', type:'mc',
   q:'Every school fee stores a <code>code</code> and an <code>amount</code> once, every fee type must compute its own penalty, and every fee must work wherever a <code>Payable</code> is expected. Which declaration fits?',
   options:[
@@ -831,28 +1159,24 @@ class Kiosk implements Camera, Copier { }`),
   answer:3,
   explain:'Fields (state) plus an abstract method → an abstract class. <code>Payable</code> is an interface, so the class <code>implements</code> it (not <code>extends</code>).'
 },
-
 { id:'B40', set:'B', type:'mc',
   q:'Which <code>BufferedWriter</code> method writes a line break into the file?',
   options:['<code>nextLine()</code>','<code>newLine()</code>','<code>readLine()</code>','<code>println()</code>'],
   answer:1,
   explain:'<code>BufferedWriter.newLine()</code> writes the platform line separator. <code>readLine()</code> belongs to BufferedReader; <code>nextLine()</code> belongs to Scanner; <code>println()</code> belongs to PrintStream/PrintWriter.'
 },
-
 { id:'B41', set:'B', type:'mc',
   q:'Which Swing component lets the user type one line of input, such as a student ID?',
   options:['<code>JTextArea</code>','<code>JTextField</code>','<code>JLabel</code>','<code>JPanel</code>'],
   answer:1,
   explain:'<code>JTextField</code> is the single-line text input. <code>JTextArea</code> is multi-line, <code>JLabel</code> is display-only, and <code>JPanel</code> is a container.'
 },
-
 { id:'B42', set:'B', type:'tf',
   q:'A <code>finally</code> block still runs when the <code>try</code> block ends with a <code>return</code> statement.',
   options:['True','False'],
   answer:0,
   explain:'True. The <code>finally</code> block runs on every exit path from the try block — normal completion, <code>return</code>, <code>break</code>, <code>continue</code>, or a thrown exception.'
 },
-
 { id:'B43', set:'B', type:'mc',
   q:'Which statement correctly describes a checked exception?',
   options:[
@@ -863,7 +1187,6 @@ class Kiosk implements Camera, Copier { }`),
   answer:0,
   explain:'A checked exception (anything extending <code>Exception</code> but not <code>RuntimeException</code>) must be caught or declared with <code>throws</code>. <code>RuntimeException</code>s are unchecked.'
 },
-
 { id:'B44', set:'B', type:'mc',
   q:'The code below sits inside main. What happens?' +
     code(`try {
@@ -882,7 +1205,6 @@ class Kiosk implements Camera, Copier { }`),
   answer:0,
   explain:'<code>Exception</code> is the parent of every exception, so the first catch already handles everything. The later, more specific catch can never be reached — a compile-time error. Catch blocks must be ordered from most specific to most general.'
 },
-
 { id:'B45', set:'B', type:'mc',
   q:'<code>LowBalanceException</code> extends <code>Exception</code> and passes its message to <code>super</code>. <code>withdraw</code> is a static method of Main, and the code after it runs inside main. What does it print?' +
     code(`static double withdraw(double bal, double amt) throws LowBalanceException {
@@ -903,7 +1225,6 @@ System.out.println(bal);`),
   answer:3,
   explain:'First call: 100 − 30 = 70. Second call: 90 &gt; 70, so it throws with message "need " + (90 − 70) = <code>need 20.0</code> (a double). The assignment never happens, so <code>bal</code> stays 70.0, and the third call is skipped. Output: <code>need 20.0 70.0</code>.'
 },
-
 { id:'B46', set:'B', type:'mc',
   q:'The statements after the class run inside main. What do they print?' +
     code(`class Door implements AutoCloseable {
@@ -929,7 +1250,6 @@ try (Door a = new Door("A"); Door b = new Door("B")) {
   answer:2,
   explain:'Resources are opened left to right ("open A", "open B"), the body runs ("use "), then try-with-resources closes them in <em>reverse</em> order ("close B", "close A") before the exception reaches the catch block ("caught").'
 },
-
 { id:'B47', set:'B', type:'mc',
   q:'The last line below throws a <code>NumberFormatException</code>. What is the cause?' +
     code(`String line = "Ana, 92";
@@ -943,7 +1263,6 @@ int score = Integer.parseInt(parts[1]);`),
   answer:2,
   explain:'<code>split(",")</code> on <code>"Ana, 92"</code> gives <code>["Ana", " 92"]</code> — the space is kept. <code>Integer.parseInt(" 92")</code> rejects it. Use <code>parts[1].trim()</code>.'
 },
-
 { id:'B48', set:'B', type:'mc',
   q:'The method below fails to compile with <code>unreported exception IOException; must be caught or declared to be thrown</code>, even though it catches <code>FileNotFoundException</code>. Why?' +
     code(`static String firstLine(String path) {
@@ -961,7 +1280,6 @@ int score = Integer.parseInt(parts[1]);`),
   answer:1,
   explain:'<code>readLine()</code> declares <code>throws IOException</code>, and closing the BufferedReader can also throw <code>IOException</code>. Catching only the narrower <code>FileNotFoundException</code> leaves the wider one unreported. Catch <code>IOException</code>, or add <code>throws IOException</code> to the header.'
 },
-
 { id:'B49', set:'B', type:'mc',
   q:'A desktop records app loads <code>students.csv</code> at startup. On a first run the file does not exist yet. Which response is best?',
   options:[
@@ -972,7 +1290,6 @@ int score = Integer.parseInt(parts[1]);`),
   answer:3,
   explain:'A missing file on the first run is normal, not an emergency. Start with an empty list and tell the user clearly. Stack traces are for developers; fake data is misleading; quitting is unnecessary.'
 },
-
 { id:'B50', set:'B', type:'mc',
   q:'A loader catches <code>NumberFormatException e</code> for a bad score. Option 1 throws <code>new InvalidRecordException("Bad score in line 4")</code>. Option 2 throws <code>new InvalidRecordException("Bad score in line 4", e)</code>. Which option is better?',
   options:[
@@ -995,7 +1312,6 @@ int score = Integer.parseInt(parts[1]);`),
   answer:2,
   explain:'A constructor has exactly the class name and declares <em>no</em> return type at all — not even <code>void</code>. If you write <code>void</code>, Java treats it as an ordinary method.'
 },
-
 { id:'A2', set:'A', type:'mc',
   q:'A Student class needs one shared value for the maximum load of 24 units that can never change. Which declaration is correct?',
   options:[
@@ -1006,14 +1322,12 @@ int score = Integer.parseInt(parts[1]);`),
   answer:2,
   explain:'Shared by all objects → <code>static</code>. Never changes → <code>final</code>. Whole number → <code>int</code>. And a <code>final</code> field must be given its value when it is declared.'
 },
-
 { id:'A3', set:'A', type:'tf',
   q:'In a UML class diagram, a filled (solid) diamond drawn at the whole’s end of a line shows composition, where the whole creates its parts, and the parts are discarded with it.',
   options:['True','False'],
   answer:0,
   explain:'True. Filled diamond = composition (strong ownership, parts die with the whole). Hollow diamond = aggregation (weak ownership, parts can exist independently).'
 },
-
 { id:'A4', set:'A', type:'mc',
   q:'A Laptop class had no constructor, and the line <code>new Laptop()</code> compiled. A teammate then adds one constructor <code>Laptop(String serial)</code>. What happens to the existing line <code>new Laptop()</code>?',
   options:[
@@ -1024,7 +1338,6 @@ int score = Integer.parseInt(parts[1]);`),
   answer:1,
   explain:'Java only supplies the free no-argument constructor when the class declares <em>no</em> constructor at all. Adding <code>Laptop(String)</code> removes it, so <code>new Laptop()</code> stops compiling.'
 },
-
 { id:'A5', set:'A', type:'mc',
   q:'The statements after the class run inside main. What do they print?' +
     code(`class Tally {
@@ -1041,7 +1354,6 @@ System.out.println(a.count + " " + (a == b) + " " + (a == c));`),
   answer:0,
   explain:'<code>b = a</code> copies the reference, so a and b point at the same object — <code>b.count = 5</code> is visible through a, and <code>a == b</code> is true. <code>c</code> is a separate object, so <code>a == c</code> is false.'
 },
-
 { id:'A6', set:'A', type:'mc',
   q:'The statements after the class run inside main. What do they print?' +
     code(`class Ticket {
@@ -1063,7 +1375,6 @@ System.out.println(a.number + " " + b.number + " " + Ticket.issued);`),
   answer:2,
   explain:'<code>issued</code> is static and shared: after two tickets it is 2. a.number = 10, b.number = 20, and <code>c = b</code> means <code>c.number += 5</code> changes the same object b points at → 25.'
 },
-
 { id:'A7', set:'A', type:'mc',
   q:'A Section object <code>s</code> keeps its names in a private <code>ArrayList</code>, and its <code>getRoster()</code> method returns <code>new ArrayList&lt;&gt;(roster)</code>. The roster already holds Ana and Ben. What do these statements print?' +
     code(`ArrayList<String> view = s.getRoster();
@@ -1075,7 +1386,6 @@ System.out.println(s.size() + " " + view);`),
   answer:0,
   explain:'<code>getRoster()</code> returns a copy, so adding "Cara" and removing "Ana" only touch the copy. The real roster still has Ana and Ben, and <code>enroll("Dan")</code> makes it 3. The copy prints as <code>[Ben, Cara]</code>.'
 },
-
 { id:'A8', set:'A', type:'mc',
   q:'The call <code>new Workstation("LAB1-PC1").getHostname()</code> returns null instead of LAB1-PC1. What causes the problem?' +
     code(`class Workstation {
@@ -1097,7 +1407,6 @@ System.out.println(s.size() + " " + view);`),
   answer:0,
   explain:'<code>hostname = hostname</code> assigns the parameter to itself; the field is never written and keeps its default <code>null</code>. Fix: <code>this.hostname = hostname;</code>'
 },
-
 { id:'A9', set:'A', type:'mc',
   q:'Two Book objects <code>a</code> and <code>b</code> have the same ISBN. <code>a.equals(b)</code> returns true, but <code>list.contains(b)</code> returns false when the ArrayList holds only <code>a</code>. Why, and what is the fix?' +
     code(`class Book {
@@ -1119,7 +1428,6 @@ System.out.println(s.size() + " " + view);`),
   answer:1,
   explain:'<code>equals(Book)</code> has a different parameter type from <code>equals(Object)</code>, so it <em>overloads</em> instead of overriding. ArrayList calls <code>equals(Object)</code>, which falls back to reference comparison. Write <code>public boolean equals(Object other)</code>, check with <code>instanceof</code>, cast, and add a matching <code>hashCode()</code>.'
 },
-
 { id:'A10', set:'A', type:'mc',
   q:'Two designs protect a BankAccount whose balance must never be negative. Design A keeps balance private and offers a public <code>setBalance(double value)</code>. Design B keeps balance private and offers <code>deposit(double)</code> and <code>withdraw(double)</code>, which return false for amounts that are zero, negative, or larger than the balance. Which design is better?',
   options:[
@@ -1130,7 +1438,6 @@ System.out.println(s.size() + " " + view);`),
   answer:3,
   explain:'Design B funnels every change through <code>deposit</code>/<code>withdraw</code>, which enforce the "never negative" rule in one place. A public setter would let any caller break the rule.'
 },
-
 { id:'A11', set:'A', type:'mc',
   q:'A <code>BankAccount(String owner, double openingBalance)</code> constructor throws <code>IllegalArgumentException</code> when owner is null or blank, or when openingBalance is below 0. Which set of test inputs checks these rules best?',
   options:[
@@ -1141,7 +1448,6 @@ System.out.println(s.size() + " " + view);`),
   answer:1,
   explain:'Boundary and invalid cases matter: 0.0 is legal (below 0 is not), −0.01 is illegal, and blank and null owners are illegal. Option B hits the boundary, the negative side, and both bad-owner rules. The others only repeat valid — or only invalid — inputs.'
 },
-
 { id:'A12', set:'A', type:'mc',
   q:'A canteen Receipt class needs three things: (1) numbers in sequence, such as R-001 then R-002, (2) one VAT rate of 0.12 that never changes, and (3) an item list that outside code may read but not change. Which set of members fits all three?',
   options:[
@@ -1152,7 +1458,6 @@ System.out.println(s.size() + " " + view);`),
   answer:1,
   explain:'(1) A counter shared by all receipts → <code>static</code>. (2) A VAT constant → <code>static final</code>. (3) Read-only list → return a defensive copy.'
 },
-
 { id:'A13', set:'A', type:'mc',
   q:'You are designing a class-scheduling feature. A Schedule creates its own TimeSlot objects inside its constructor, and a TimeSlot means nothing outside its schedule. A Section receives Student objects that the registrar created elsewhere, and one student may be in many sections. An Enrollment keeps a field that refers to one Student. Which set of relationships should the class diagram show?',
   options:[
@@ -1163,28 +1468,24 @@ System.out.println(s.size() + " " + view);`),
   answer:3,
   explain:'Schedule creates its TimeSlots → composition. Section receives Students created by the registrar, and one student can be in many sections → aggregation. Enrollment simply holds a reference to one Student → association.'
 },
-
 { id:'A14', set:'A', type:'mc',
   q:'Person has only the constructor <code>Person(String name)</code>. Which statement must be the first line of a Student constructor to build the Person part with the given name?',
   options:['<code>this(name);</code>','<code>Person(name);</code>','<code>super.name = name;</code>','<code>super(name);</code>'],
   answer:3,
   explain:'<code>super(name)</code> calls the parent constructor, and it must be the first statement of the subclass constructor.'
 },
-
 { id:'A15', set:'A', type:'mc',
   q:'Which modifier keeps a method inherited and callable by subclasses, but stops every subclass from overriding it?',
   options:['<code>final</code>','<code>private</code>','<code>protected</code>','<code>abstract</code>'],
   answer:0,
   explain:'<code>final</code> on a method means subclasses inherit it but may not override it. <code>private</code> would make it invisible; <code>protected</code> invites overriding; <code>abstract</code> <em>requires</em> it.'
 },
-
 { id:'A16', set:'A', type:'tf',
   q:'A Java class may extend two superclasses at once, as in <code>class TeachingAssistant extends Student, Instructor</code>.',
   options:['True','False'],
   answer:1,
   explain:'False. Java allows only single inheritance of classes, so that line will not compile. A class may <em>implement</em> several interfaces, though.'
 },
-
 { id:'A17', set:'A', type:'mc',
   q:'Which statement correctly contrasts method overloading with method overriding?',
   options:[
@@ -1195,7 +1496,6 @@ System.out.println(s.size() + " " + view);`),
   answer:3,
   explain:'Overloading = same name, different parameter list, resolved by the compiler from the declared argument types. Overriding = same signature in a subclass, resolved by the JVM from the real object at run time.'
 },
-
 { id:'A18', set:'A', type:'mc',
   q:'None of the constructors below writes <code>super(...)</code>. What does the statement <code>new SmartPhone("X1");</code> print?' +
     code(`class Device {
@@ -1211,7 +1511,6 @@ class SmartPhone extends Phone {
   answer:0,
   explain:'Constructors run top-down. SmartPhone’s constructor implicitly calls <code>super()</code> → Phone’s constructor, which implicitly calls <code>super()</code> → Device. So: "D ", "P ", then "X1 ".'
 },
-
 { id:'A19', set:'A', type:'mc',
   q:'Trace which overload the compiler picks for each call. The statements after the class run inside main. What do they print?' +
     code(`class Printer {
@@ -1226,7 +1525,6 @@ System.out.println(p.show('B') + " " + p.show(5L) + " " + p.show(3 + 4));`),
   answer:2,
   explain:'<code>\'B\'</code> is a char: there is no <code>show(char)</code>, so it widens to <code>int</code> (66) → int:66. <code>5L</code> is a long: there is no <code>show(long)</code>, and long widens to double (not int) → double:5.0. <code>3 + 4</code> is an int → int:7.'
 },
-
 { id:'A20', set:'A', type:'mc',
   q:'A StudentSavings object is stored in an Account variable. The statements after the classes run inside main. What do they print?' +
     code(`class Account {
@@ -1246,7 +1544,6 @@ System.out.println(a.monthEnd(1000));`),
   answer:3,
   explain:'<code>monthEnd</code> is inherited from Account and calls the virtual <code>fee()</code>, so the JVM picks the most-derived version: StudentSavings.fee() = Savings.fee() / 2 = 10 / 2 = 5. Then 1000 − 5 = 995.0.'
 },
-
 { id:'A21', set:'A', type:'mc',
   q:'A senior citizen should pay 80% of the amount, but the code below prints 500.0 instead of 400.0. What is the cause?' +
     code(`class Payment {
@@ -1266,7 +1563,6 @@ System.out.println(p.total(500.0));`),
   answer:1,
   explain:'<code>total(int)</code> has a different parameter type, so it <em>overloads</em> rather than overrides. The compiler picks from the declared type of <code>p</code> (Payment) and the argument (500.0 is a double) → <code>Payment.total(double)</code>, which returns 500.0. Changing the parameter to <code>double</code> fixes it.'
 },
-
 { id:'A22', set:'A', type:'mc',
   q:'The developer expected <code>tricycle/3 tricycle</code>. The statements after the classes run inside main. What do they actually print?' +
     code(`class Vehicle {
@@ -1285,7 +1581,6 @@ System.out.println(v.describe() + " " + v.kind);`),
   answer:3,
   explain:'Fields are not polymorphic. <code>v.describe()</code> runs in Vehicle, where <code>kind</code> is Vehicle’s own field ("vehicle"), but <code>wheels()</code> is virtual so it returns 3. <code>v.kind</code> also reads Vehicle’s field → "vehicle".'
 },
-
 { id:'A23', set:'A', type:'mc',
   q:'A cashier computes processing fees for Cash, GCash, and Card payments. Approach A uses a long chain in Cashier with <code>if (p instanceof Cash) ... else if (p instanceof GCash) ...</code>. Approach B puts a <code>fee()</code> method that each subclass overrides, and Cashier simply calls <code>p.fee()</code>. Which is better when new payment types are added?',
   options:[
@@ -1296,7 +1591,6 @@ System.out.println(v.describe() + " " + v.kind);`),
   answer:1,
   explain:'Approach B is polymorphism. Adding a new payment type means adding one subclass with its own <code>fee()</code>; the Cashier loop never changes. The instanceof chain would have to be edited every single time.'
 },
-
 { id:'A24', set:'A', type:'mc',
   q:'Student extends Person and needs to read the person’s name. Option 1 changes Person’s name field from private to protected. Option 2 keeps the field private and has Student call the public <code>getName()</code>. Which is better design?',
   options:[
@@ -1307,7 +1601,6 @@ System.out.println(v.describe() + " " + v.kind);`),
   answer:3,
   explain:'Option 2. Keeping the field private preserves encapsulation; the subclass uses the public API and never becomes coupled to Person’s internal representation.'
 },
-
 { id:'A25', set:'A', type:'mc',
   q:'Cash, GCash, and Card payments all store an amount and a payer name, but each computes its processing fee differently. The cashier must process a mixed list of payments in one loop. Which design fits?',
   options:[
@@ -1318,7 +1611,6 @@ System.out.println(v.describe() + " " + v.kind);`),
   answer:0,
   explain:'A common superclass with the shared fields and an overridable <code>fee()</code> lets one loop process a mixed list polymorphically — the textbook inheritance + polymorphism design.'
 },
-
 { id:'A26', set:'A', type:'mc',
   q:'Student has private fields <code>name</code> and <code>course</code> and only the constructor <code>Student(String name, String course)</code>. GraduateStudent extends Student and adds the field <code>private String thesis</code>. Which constructor for GraduateStudent compiles and sets all three values?',
   options:[
@@ -1329,14 +1621,12 @@ System.out.println(v.describe() + " " + v.kind);`),
   answer:0,
   explain:'<code>super(name, course)</code> must be the <em>first</em> statement, then assign <code>this.thesis</code>. Option B puts it second, option C touches private fields it cannot see, and option D is not valid syntax.'
 },
-
 { id:'A27', set:'A', type:'mc',
   q:'Inside an interface, a variable declared as <code>int PASSING_GRADE = 75;</code> is automatically treated as which kind of member?',
   options:['<code>private static final</code>','<code>public abstract</code>','<code>public static final</code>','<code>public static</code>'],
   answer:2,
   explain:'Interface fields are implicitly <code>public static final</code> — they are constants, and they must be initialized.'
 },
-
 { id:'A28', set:'A', type:'mc',
   q:'In a UML class diagram, which line shows that the class TuitionBill implements the interface Payable?',
   options:[
@@ -1347,14 +1637,12 @@ System.out.println(v.describe() + " " + v.kind);`),
   answer:2,
   explain:'Realization (implementation) is drawn as a <em>dashed</em> line with a hollow triangle pointing at the interface. A solid line with a hollow triangle is plain inheritance.'
 },
-
 { id:'A29', set:'A', type:'tf',
   q:'An abstract class may declare constructors, even though <code>new</code> can never be used on the abstract class itself.',
   options:['True','False'],
   answer:0,
   explain:'True. Subclass constructors call them through <code>super(...)</code>; you simply cannot write <code>new Shape()</code>.'
 },
-
 { id:'A30', set:'A', type:'mc',
   q:'Shape is changed from a normal class whose <code>area()</code> returns 0 into <code>abstract class Shape</code> with <code>public abstract double area();</code>. A teammate writes <code>class Triangle extends Shape</code> but forgets to write <code>area()</code>. What happens now?',
   options:[
@@ -1365,7 +1653,6 @@ System.out.println(v.describe() + " " + v.kind);`),
   answer:0,
   explain:'Triangle would have to be declared abstract itself. Since it is not, the compiler refuses to compile it — the missing override is a compile-time error, which is exactly the safety you want.'
 },
-
 { id:'A31', set:'A', type:'mc',
   q:'The statements after the types run inside main. What do they print?' +
     code(`interface Greeter {
@@ -1391,7 +1678,6 @@ System.out.println(g.greet() + " " + d.greet());`),
   answer:0,
   explain:'Guard uses the interface’s default <code>greet()</code> → "Hello, Guard!". Dean overrides it → "Good day, Dean.".'
 },
-
 { id:'A32', set:'A', type:'mc',
   q:'The statements after the classes run inside main. What do they print?' +
     code(`abstract class Employee {
@@ -1411,7 +1697,6 @@ System.out.println(staff[1].slip() + " " + (staff[0].pay() + staff[1].pay()));`)
   answer:2,
   explain:'Overtime.pay() = super.pay() + 8×150 = 25000 + 1200 = 26200. <code>slip()</code> is inherited and calls the virtual <code>pay()</code> → "pay=26200.0". The sum is 25000 + 26200 = 51200.0.'
 },
-
 { id:'A33', set:'A', type:'mc',
   q:'Applicant implements <code>Comparable&lt;Applicant&gt;</code> with the <code>compareTo</code> below. An array holds Ana (85), Ben (92), Cara (78), and Dan (88), in that order. What does the array hold after <code>Arrays.sort</code>?' +
     code(`public int compareTo(Applicant other) {
@@ -1421,7 +1706,6 @@ System.out.println(staff[1].slip() + " " + (staff[0].pay() + staff[1].pay()));`)
   answer:3,
   explain:'The comparison reverses the arguments (<code>other.score</code> against <code>this.score</code>), so the sort is descending: Ben 92, Dan 88, Ana 85, Cara 78.'
 },
-
 { id:'A34', set:'A', type:'mc',
   q:'The code below fails to compile. What is the cause?' +
     code(`interface Payable {
@@ -1438,7 +1722,6 @@ class LabFee implements Payable {
   answer:3,
   explain:'An interface method is implicitly <code>public</code>, so the implementing method must also be <code>public</code>. Package-private <code>double getAmountDue()</code> reduces visibility, which Java forbids.'
 },
-
 { id:'A35', set:'A', type:'mc',
   q:'TuitionBill defines both methods, but the line <code>p.print()</code> in main does not compile (cannot find symbol). What is the cause?' +
     code(`interface Payable { double getAmountDue(); }
@@ -1458,7 +1741,6 @@ p.print();`),
   answer:2,
   explain:'The compiler only lets you call methods that exist on the <em>declared type</em>. <code>p</code> is a Payable, and Payable has no <code>print()</code>. Declare it as <code>Printable</code> or <code>TuitionBill</code> instead.'
 },
-
 { id:'A36', set:'A', type:'mc',
   q:'Undergraduate, Graduate, and Exchange students all share an <code>id</code>, a <code>name</code>, and <code>getId()</code>, but each computes tuition differently. Separately, the unrelated classes Receipt, Transcript, and Memo all need a <code>print()</code> method. Which design is the best fit?',
   options:[
@@ -1469,7 +1751,6 @@ p.print();`),
   answer:2,
   explain:'Shared state plus a per-type behaviour → an abstract class (Student) with the shared fields and an abstract <code>computeTuition()</code>. An unrelated capability shared by unrelated classes → an interface (Printable). Note that interfaces cannot hold instance fields.'
 },
-
 { id:'A37', set:'A', type:'mc',
   q:'Registrar must soon switch its storage from MemoryStore to a new FileStore; both implement the <code>DataStore</code> interface. Design 1 declares <code>private final MemoryStore store = new MemoryStore();</code> in Registrar. Design 2 declares <code>private final DataStore store;</code> and receives it in the constructor. Which design is better for this change?',
   options:[
@@ -1480,7 +1761,6 @@ p.print();`),
   answer:3,
   explain:'Design 2 programs to the abstraction and injects the dependency. Registrar depends only on the <code>DataStore</code> contract, so swapping in FileStore requires no change inside Registrar.'
 },
-
 { id:'A38', set:'A', type:'mc',
   q:'You need one contract named <code>Invoice</code> that includes everything from <code>Payable</code> (<code>getAmountDue()</code>) and <code>Printable</code> (<code>print()</code>), and also requires a <code>String getInvoiceNo()</code> method. Which declaration creates it correctly?',
   options:[
@@ -1491,7 +1771,6 @@ p.print();`),
   answer:1,
   explain:'An interface <code>extends</code> other interfaces (and may extend several at once). It cannot <code>implement</code> them, and any field it declares must be a constant with an initializer.'
 },
-
 { id:'A39', set:'A', type:'mc',
   q:'Every report the registrar prints must show a header, then a body, then a footer, always in that order. The header and footer are the same for all reports, but each report type (enrollment, grades, clearance) supplies its own body. Which design guarantees this?',
   options:[
@@ -1502,28 +1781,24 @@ p.print();`),
   answer:2,
   explain:'The template-method pattern: a <code>final generate()</code> in the abstract class fixes the algorithm (header → body → footer) while leaving <code>body()</code> abstract for subclasses. <code>final</code> guarantees no subclass can change the order.'
 },
-
 { id:'A40', set:'A', type:'mc',
   q:'What does <code>BufferedReader.readLine()</code> return when there are no more lines left in the file?',
   options:['<code>-1</code>','<code>null</code>','<code>""</code>','<code>"EOF"</code>'],
   answer:1,
   explain:'<code>readLine()</code> returns <code>null</code> at end of file. (<code>-1</code> is what the low-level <code>read()</code> returns, not <code>readLine()</code>.)'
 },
-
 { id:'A41', set:'A', type:'mc',
   q:'Which Swing layout manager arranges components in the five regions NORTH, SOUTH, EAST, WEST, and CENTER?',
   options:['FlowLayout','GridLayout','BorderLayout','GroupLayout'],
   answer:2,
   explain:'<code>BorderLayout</code> has exactly those five regions. FlowLayout lays components in a row, GridLayout makes equal cells, and GroupLayout is for GUI builders.'
 },
-
 { id:'A42', set:'A', type:'tf',
   q:'The statement <code>new File("notes.txt")</code> creates an empty file named <code>notes.txt</code> on the disk.',
   options:['True','False'],
   answer:1,
   explain:'False. <code>new File(...)</code> only creates a File object that represents a path. Nothing is written to disk until you actually open a stream or writer (or call <code>createNewFile()</code>).'
 },
-
 { id:'A43', set:'A', type:'mc',
   q:'Which statement correctly describes the keywords <code>throw</code> and <code>throws</code>?',
   options:[
@@ -1534,7 +1809,6 @@ p.print();`),
   answer:1,
   explain:'<code>throw</code> is a statement that raises an exception object. <code>throws</code> is a clause in the method header that declares which checked exceptions may leave the method.'
 },
-
 { id:'A44', set:'A', type:'mc',
   q:'A JButton has a listener attached with <code>addActionListener(e -&gt; checkScore())</code>. What happens when the user clicks the button?',
   options:[
@@ -1545,7 +1819,6 @@ p.print();`),
   answer:3,
   explain:'Swing is event-driven. The button calls the listener’s <code>actionPerformed</code>, and the lambda implements that method as <code>checkScore()</code>. <code>main</code> is not re-run.'
 },
-
 { id:'A45', set:'A', type:'mc',
   q:'<code>parse</code> is a static method of Main, and the last line runs inside main. Note that <code>"4O"</code> holds the letter O. What does it print?' +
     code(`static int parse(String s) {
@@ -1564,7 +1837,6 @@ System.out.println(parse(" 40") + parse("4O"));`),
   answer:1,
   explain:'<code>finally</code> runs on every path. <code>parse(" 40")</code> prints "done " and returns 40. <code>parse("4O")</code> prints "bad ", then "done ", and returns −1. Then <code>println(40 + (−1))</code> prints 39. Full output: <code>done bad done 39</code>.'
 },
-
 { id:'A46', set:'A', type:'mc',
   q:'The lines below were read from a records file. What do they print?' +
     code(`String[] lines = { "Ana,92", "Ben,absent", "Cara", "Dan, 85" };
@@ -1582,7 +1854,6 @@ System.out.println("total=" + total + " skipped=" + skipped);`),
   answer:3,
   explain:'"Ana,92" → 92. "Ben,absent" → NumberFormatException. "Cara" → split gives one part, so index [1] throws ArrayIndexOutOfBoundsException. "Dan, 85" → 85 after trim. total = 92 + 85 = 177, skipped = 2.'
 },
-
 { id:'A47', set:'A', type:'mc',
   q:'<code>scores.txt</code> has four lines: <code>A,90</code> then <code>B,80</code> then <code>C,70</code> then <code>D,60</code>. Inside a try-with-resources block, the loop below prints only <code>B,80</code> and <code>D,60</code>. What is the cause?' +
     code(`while (reader.readLine() != null) {
@@ -1597,7 +1868,6 @@ System.out.println("total=" + total + " skipped=" + skipped);`),
   answer:0,
   explain:'The condition already consumes a line; the body then calls <code>readLine()</code> again and prints the <em>second</em> line. So A,90 and C,70 are silently thrown away. Read once into a variable: <code>String line; while ((line = reader.readLine()) != null) { ... }</code>'
 },
-
 { id:'A48', set:'A', type:'mc',
   q:'main calls <code>saveLog("login Ana")</code> and then <code>saveLog("login Ben")</code>, but afterward <code>log.txt</code> is empty. Which single change makes <code>log.txt</code> hold both entries?' +
     code(`static void saveLog(String entry) throws IOException {
@@ -1613,7 +1883,6 @@ System.out.println("total=" + total + " skipped=" + skipped);`),
   answer:1,
   explain:'The original opens the writer in overwrite mode and never closes it, so the first entry is erased and the second is still sitting in the buffer. Option B both appends (<code>true</code>) and closes the writer (try-with-resources), which flushes everything to disk.'
 },
-
 { id:'A49', set:'A', type:'mc',
   q:'In a records app, <code>InvalidGradeException</code> is thrown when a user types a grade outside 0 to 100, and the Add button’s handler must always show a friendly message. Should the class extend <code>Exception</code> or <code>RuntimeException</code>?',
   options:[
@@ -1624,7 +1893,6 @@ System.out.println("total=" + total + " skipped=" + skipped);`),
   answer:1,
   explain:'Extending <code>Exception</code> makes it a <em>checked</em> exception, so the compiler forces every caller — including the button handler — to catch or declare it. That is exactly what you want, since the handler must always show a friendly message.'
 },
-
 { id:'A50', set:'A', type:'mc',
   q:'A Check button parses the text field with <code>Integer.parseInt</code>. Four teams wrote different code for <code>catch (NumberFormatException ex)</code>. Which choice is best for the people using the app?',
   options:[
@@ -1635,7 +1903,6 @@ System.out.println("total=" + total + " skipped=" + skipped);`),
   answer:0,
   explain:'Catch the exception, then tell the user what to do in plain language. An empty catch hides the problem, a stack trace is meaningless to end users, and removing the try/catch would let the handler crash.'
 }
-
 ];
 
 /* =====================================================================
@@ -1650,6 +1917,26 @@ function showScreen(name){
     if (el) el.classList.toggle('hidden', s !== name);
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =====================================================================
+   CONFETTI
+   ===================================================================== */
+function launchConfetti(count = 70){
+  const colors = ['#818cf8','#a78bfa','#22d3ee','#34d399','#fbbf24','#fb7185'];
+  for (let i = 0; i < count; i++){
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.setProperty('--dur', (1.8 + Math.random() * 1.8) + 's');
+    el.style.setProperty('--delay', (Math.random() * 0.6) + 's');
+    el.style.setProperty('--drift', (Math.random() * 200 - 100) + 'px');
+    el.style.transform = `rotate(${Math.random() * 360}deg)`;
+    el.style.opacity = 0.8 + Math.random() * 0.2;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4200);
+  }
 }
 
 /* =====================================================================
@@ -1683,7 +1970,7 @@ function beginSession(set, mode, shuffle, customPool){
 /* =====================================================================
    QUIZ
    ===================================================================== */
-function label(q, i){
+function labelText(q, i){
   if (q.type === 'tf') return q.options[i];
   return LETTERS[i] + '. ' + q.options[i];
 }
@@ -1706,7 +1993,9 @@ function renderQuiz(){
   html += '<div class="topbar">' +
     '<button class="btn btn-ghost" id="exit-btn">← Exit</button>' +
     '<div class="counter">Question <strong>' + (idx + 1) + '</strong> of ' + total + '</div>' +
-    '<div class="score">' + (mode === 'practice' ? '✓ ' + correctSoFar : 'Set ' + (state.set === 'all' ? 'A+B' : state.set)) + '</div>' +
+    '<div class="score-pill">' +
+      (mode === 'practice' ? '✓ ' + correctSoFar + ' correct' : 'Set ' + (state.set === 'all' ? 'A+B' : state.set)) +
+    '</div>' +
     '</div>';
 
   html += '<div class="progress"><div class="progress-fill" style="width:' +
@@ -1737,9 +2026,10 @@ function renderQuiz(){
 
   if (isReveal) {
     const ok = chosen === q.answer;
+    const title = ok ? '✓ Correct — ' + pick(H.correct) : '✕ Not quite — ' + pick(H.wrong);
     html += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' +
-      '<div class="fb-title">' + (ok ? '✓ Correct' : '✕ Not quite') + '</div>' +
-      (ok ? '' : '<div class="fb-answer">Correct answer: <strong>' + label(q, q.answer) + '</strong></div>') +
+      '<div class="fb-title">' + title + '</div>' +
+      (ok ? '' : '<div class="fb-answer">Correct answer: <strong>' + labelText(q, q.answer) + '</strong></div>') +
       '<div class="fb-explain">' + q.explain + '</div>' +
       '</div>';
   }
@@ -1752,16 +2042,19 @@ function renderQuiz(){
 
   html += '</div>';
 
+  html += '<div class="kbd-hint">' +
+    '<kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> to answer · <kbd>Enter</kbd> for next' +
+    '</div>';
+
   $('quiz-body').innerHTML = html;
 
-  // listeners
   $('quiz-body').querySelectorAll('.opt').forEach(btn => {
     btn.addEventListener('click', () => chooseOption(Number(btn.dataset.i)));
   });
   const nextBtn = $('next-btn');
   if (nextBtn) nextBtn.addEventListener('click', nextQuestion);
   $('exit-btn').addEventListener('click', () => {
-    if (confirm('Leave this session and return to the start screen?')) showScreen('start');
+    if (confirm('Leave this session? Your progress will be lost.')) showScreen('start');
   });
 }
 
@@ -1793,41 +2086,82 @@ function renderResults(){
   qs.forEach((q, i) => { if (answers[i] === q.answer) correct++; });
   const total = qs.length;
   const pct = total ? Math.round((correct / total) * 100) : 0;
-  const deg = (pct / 100) * 360;
 
   let msg;
-  if (pct === 100) msg = 'Perfect score. You are exam-ready! 🎉';
-  else if (pct >= 90) msg = 'Excellent — just polish the few misses below.';
-  else if (pct >= 75) msg = 'Solid. Review the missed items and try again.';
-  else if (pct >= 50) msg = 'Halfway there. Go through the explanations carefully.';
-  else msg = 'Plenty to gain. Read the explanations, then retry.';
+  if (pct === 100) msg = pick(H.perfect);
+  else if (pct >= 90) msg = pick(H.high);
+  else if (pct >= 75) msg = pick(H.mid);
+  else if (pct >= 50) msg = 'Kalahati pa lang. Review lang nang konti, pasado na \'yan.';
+  else msg = pick(H.low);
+
+  // ring geometry
+  const R = 60;
+  const CIRC = 2 * Math.PI * R;
 
   let html = '';
   html += '<div class="card">';
   html += '<div class="score-hero">';
-  html += '<div class="score-ring" style="--deg:' + deg + 'deg">' +
-          '<span class="score-pct">' + pct + '%</span>' +
-          '<span class="score-sub">score</span></div>';
-  html += '<div class="score-line">' + correct + ' out of ' + total + ' correct</div>';
+  html += '<div class="score-wrap">';
+  html += '<svg class="score-ring" viewBox="0 0 140 140">' +
+    '<defs>' +
+      '<linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">' +
+        '<stop offset="0%" stop-color="#818cf8"/>' +
+        '<stop offset="50%" stop-color="#a78bfa"/>' +
+        '<stop offset="100%" stop-color="#22d3ee"/>' +
+      '</linearGradient>' +
+    '</defs>' +
+    '<circle class="ring-bg" cx="70" cy="70" r="' + R + '" stroke-width="10" fill="none"/>' +
+    '<circle class="ring-fill" id="ring-fill" cx="70" cy="70" r="' + R + '" stroke-width="10" fill="none" ' +
+      'stroke-dasharray="' + CIRC + '" stroke-dashoffset="' + CIRC + '" ' +
+      'transform="rotate(0 70 70)"/>' +
+    '</svg>';
+  html += '<div class="score-center">' +
+    '<span class="score-pct" id="score-pct">0%</span>' +
+    '<span class="score-lbl">score</span></div>';
+  html += '</div>';
+  html += '<div class="score-line"><strong>' + correct + '</strong> out of ' + total + ' correct</div>';
   html += '<div class="score-msg">' + msg + '</div>';
   html += '</div>';
-  html += '<div class="actions" style="justify-content:center;flex-wrap:wrap">';
+  html += '<div class="actions actions-center" style="flex-wrap:wrap">';
   html += '<button class="btn" id="again-btn">↻ Retry this set</button>';
   if (correct < total) html += '<button class="btn" id="missed-btn">🎯 Retry missed only</button>';
   html += '<button class="btn btn-primary" id="home-btn">New session</button>';
   html += '</div>';
   html += '</div>';
 
-  html += '<div class="review-head-bar">';
+  html += '<div class="review-head">';
   html += '<h2>Review</h2>';
   html += '<div class="filter-row">' +
-          '<button class="btn" id="f-missed">Missed only</button>' +
-          '<button class="btn btn-primary" id="f-all">Show all</button>' +
+          '<button class="btn btn-sm" id="f-missed">Missed only</button>' +
+          '<button class="btn btn-sm btn-primary" id="f-all">Show all</button>' +
           '</div>';
   html += '</div>';
   html += '<div id="review-list"></div>';
 
   $('results-body').innerHTML = html;
+
+  // animate ring + counter
+  const ring = $('ring-fill');
+  const pctEl = $('score-pct');
+  const targetOffset = CIRC * (1 - pct / 100);
+  // trigger transition after paint
+  requestAnimationFrame(() => {
+    ring.style.strokeDashoffset = targetOffset;
+  });
+  let displayed = 0;
+  const startTime = performance.now();
+  const DURATION = 1400;
+  function tick(now){
+    const t = Math.min(1, (now - startTime) / DURATION);
+    const eased = 1 - Math.pow(1 - t, 3);
+    displayed = Math.round(eased * pct);
+    pctEl.textContent = displayed + '%';
+    if (t < 1) requestAnimationFrame(tick);
+    else pctEl.textContent = pct + '%';
+  }
+  requestAnimationFrame(tick);
+
+  if (pct >= 90) setTimeout(() => launchConfetti(pct === 100 ? 110 : 70), 600);
 
   renderReviewList('missed');
 
@@ -1846,6 +2180,8 @@ function renderResults(){
 
 function reviewItemHTML(q, chosen, numberLabel){
   const isCorrect = chosen === q.answer;
+  const mark = i => q.type === 'tf' ? (i === 0 ? 'T' : 'F') : LETTERS[i];
+
   let h = '<div class="review-item ' + (isCorrect ? 'ok' : 'no') + '">';
   h += '<div class="review-top">';
   h += '<span class="pill pill-set">' + numberLabel + ' · Set ' + q.set + '</span>';
@@ -1853,8 +2189,6 @@ function reviewItemHTML(q, chosen, numberLabel){
        (isCorrect ? '✓ correct' : '✕ missed') + '</span>';
   h += '</div>';
   h += '<div class="qtext" style="font-size:.97rem;margin-bottom:10px">' + q.q + '</div>';
-
-  const mark = i => q.type === 'tf' ? (i === 0 ? 'T' : 'F') : LETTERS[i];
 
   h += '<div class="opt correct review-opt"><span class="mark">' + mark(q.answer) + '</span>' +
        '<span class="opt-text">' + q.options[q.answer] + '</span></div>';
@@ -1887,21 +2221,22 @@ function renderReviewList(mode){
   });
 
   if (shown === 0) {
-    html = '<div class="card" style="text-align:center;color:var(--muted)">' +
-           '🎉 Nothing missed — everything is correct.</div>';
+    html = '<div class="empty-state">' +
+           '<span class="emoji">🎉</span>' +
+           'Wala kang mali! Perfect lahat. Sana all.</div>';
   }
   list.innerHTML = html;
 
   const fm = $('f-missed'), fa = $('f-all');
   if (fm && fa) {
-    fm.className = 'btn' + (mode === 'missed' ? ' btn-primary' : '');
-    fa.className = 'btn' + (mode === 'all' ? ' btn-primary' : '');
+    fm.className = 'btn btn-sm' + (mode === 'missed' ? ' btn-primary' : '');
+    fa.className = 'btn btn-sm' + (mode === 'all' ? ' btn-primary' : '');
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 /* =====================================================================
-   BROWSE (answer key)
+   BROWSE
    ===================================================================== */
 $('browse-btn').addEventListener('click', () => {
   renderBrowse('all');
@@ -1911,8 +2246,8 @@ $('browse-back').addEventListener('click', () => showScreen('start'));
 
 document.querySelectorAll('[data-bset]').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-bset]').forEach(b => b.className = 'btn');
-    btn.className = 'btn btn-primary';
+    document.querySelectorAll('[data-bset]').forEach(b => b.className = 'btn btn-sm');
+    btn.className = 'btn btn-sm btn-primary';
     renderBrowse(btn.dataset.bset);
   });
 });
@@ -1920,14 +2255,14 @@ document.querySelectorAll('[data-bset]').forEach(btn => {
 function renderBrowse(set){
   const pool = QUESTIONS.filter(q => set === 'all' || q.set === set);
   let html = '';
-  pool.forEach((q, i) => {
+  pool.forEach((q) => {
+    const mark = j => q.type === 'tf' ? (j === 0 ? 'T' : 'F') : LETTERS[j];
     html += '<div class="review-item ok">';
     html += '<div class="review-top">' +
             '<span class="pill pill-set">Set ' + q.set + ' · Q' + q.id.slice(1) + '</span>' +
             '<span class="pill">' + (q.type === 'tf' ? 'True / False' : 'Multiple choice') + '</span>' +
             '</div>';
     html += '<div class="qtext" style="font-size:.97rem;margin-bottom:10px">' + q.q + '</div>';
-    const mark = j => q.type === 'tf' ? (j === 0 ? 'T' : 'F') : LETTERS[j];
     html += '<div class="opt correct review-opt"><span class="mark">' + mark(q.answer) + '</span>' +
             '<span class="opt-text">' + q.options[q.answer] + '</span></div>';
     html += '<div class="explain"><strong>Why:</strong> ' + q.explain + '</div>';
@@ -1941,6 +2276,8 @@ function renderBrowse(set){
    ===================================================================== */
 document.addEventListener('keydown', e => {
   if ($('screen-quiz').classList.contains('hidden')) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
   const q = state.questions[state.idx];
   const k = e.key.toUpperCase();
 
