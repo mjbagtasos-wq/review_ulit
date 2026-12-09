@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS2A · OOP Final Exam Review</title>
+<style>
+:root{
+  --bg:#eef2f8;
+  --card:#ffffff;
+  --ink:#1e293b;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --accent:#4f46e5;
+  --accent-soft:#eef2ff;
+  --green:#15803d;
+  --green-soft:#dcfce7;
+  --red:#b91c1c;
+  --red-soft:#fee2e2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.6;
+  padding:28px 16px 80px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto}
+.hidden{display:none !important}
+
+/* ---------- headings ---------- */
+.hero{text-align:center;margin-bottom:26px}
+.hero h1{
+  font-size:1.85rem;letter-spacing:-.02em;font-weight:800;
+  background:linear-gradient(90deg,#4f46e5,#0ea5e9);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{color:var(--muted);font-size:.95rem;margin-top:6px}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:24px;
+  box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.12);
+}
+.card + .card{margin-top:16px}
+
+/* ---------- start screen ---------- */
+.setting{margin-bottom:22px}
+.setting:last-of-type{margin-bottom:0}
+.setting > h3{
+  font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);font-weight:700;margin-bottom:10px;
+}
+.segmented{display:flex;gap:8px;flex-wrap:wrap}
+.segmented input{position:absolute;opacity:0;pointer-events:none}
+.segmented label{
+  display:inline-block;padding:9px 16px;border-radius:999px;
+  border:1.5px solid var(--line);background:#fff;cursor:pointer;
+  font-size:.9rem;font-weight:600;color:var(--muted);
+  transition:all .15s ease;user-select:none;
+}
+.segmented label:hover{border-color:#c7d2fe;color:var(--accent)}
+.segmented input:checked + label{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+  box-shadow:0 4px 12px -4px rgba(79,70,229,.5);
+}
+.checkrow{display:flex;align-items:center;gap:10px;font-size:.92rem;color:var(--muted);cursor:pointer}
+.checkrow input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1.5px solid var(--line);background:#fff;color:var(--ink);
+  padding:11px 22px;border-radius:11px;font-size:.95rem;font-weight:650;
+  cursor:pointer;transition:all .15s ease;font-family:inherit;
+}
+.btn:hover{border-color:#c7d2fe;color:var(--accent)}
+.btn-primary{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+  box-shadow:0 6px 16px -6px rgba(79,70,229,.6);
+}
+.btn-primary:hover{background:#4338ca;border-color:#4338ca;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn:disabled:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-ghost{border-color:transparent;background:transparent;color:var(--muted);padding:8px 12px}
+.btn-ghost:hover{color:var(--accent);background:var(--accent-soft)}
+.btn-block{width:100%}
+
+/* ---------- quiz top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.counter{font-size:.9rem;color:var(--muted)}
+.counter strong{color:var(--ink)}
+.score{font-size:.85rem;font-weight:700;color:var(--accent);background:var(--accent-soft);
+  padding:5px 13px;border-radius:999px;white-space:nowrap}
+.progress{height:7px;background:#dde5f0;border-radius:99px;overflow:hidden;margin-bottom:20px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#6366f1,#0ea5e9);
+  border-radius:99px;transition:width .3s ease}
+
+/* ---------- question ---------- */
+.qmeta{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.pill{
+  font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 10px;border-radius:6px;background:#f1f5f9;color:var(--muted);
+}
+.pill-set{background:var(--accent-soft);color:var(--accent)}
+.qtext{font-size:1.05rem;font-weight:550;margin-bottom:18px;line-height:1.65}
+.qtext code{
+  background:#f1f5f9;color:#0f172a;padding:2px 6px;border-radius:5px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+  border:1px solid var(--line);
+}
+pre.code{
+  background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:11px;
+  overflow-x:auto;margin:14px 0;font-size:.83rem;line-height:1.65;
+  border:1px solid #1e293b;
+}
+pre.code code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ---------- options ---------- */
+.options{display:flex;flex-direction:column;gap:9px}
+.opt{
+  display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;
+  padding:14px 16px;border-radius:11px;border:1.5px solid var(--line);
+  background:#fff;cursor:pointer;font-family:inherit;font-size:.95rem;
+  color:var(--ink);line-height:1.55;transition:all .13s ease;
+}
+.opt:not(:disabled):hover{border-color:#c7d2fe;background:#fafbff}
+.mark{
+  flex:0 0 26px;height:26px;border-radius:7px;background:#f1f5f9;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.78rem;font-weight:800;transition:all .13s ease;
+}
+.opt.selected{border-color:var(--accent);background:var(--accent-soft)}
+.opt.selected .mark{background:var(--accent);color:#fff}
+.opt.correct{border-color:#86efac;background:var(--green-soft)}
+.opt.correct .mark{background:var(--green);color:#fff}
+.opt.wrong{border-color:#fca5a5;background:var(--red-soft)}
+.opt.wrong .mark{background:var(--red);color:#fff}
+.opt:disabled{cursor:default}
+
+/* ---------- feedback ---------- */
+.feedback{margin-top:18px;padding:16px 18px;border-radius:12px;font-size:.92rem}
+.feedback.ok{background:var(--green-soft);border:1px solid #bbf7d0}
+.feedback.no{background:var(--red-soft);border:1px solid #fecaca}
+.fb-title{font-weight:800;margin-bottom:6px;font-size:.95rem}
+.feedback.ok .fb-title{color:var(--green)}
+.feedback.no .fb-title{color:var(--red)}
+.fb-answer{margin-bottom:8px}
+.fb-explain{color:#334155;line-height:1.65}
+.fb-explain code{
+  background:rgba(255,255,255,.75);padding:1px 5px;border-radius:4px;
+  font-family:ui-monospace,monospace;font-size:.88em;
+}
+
+/* ---------- actions ---------- */
+.actions{margin-top:20px;display:flex;justify-content:flex-end;gap:10px}
+
+/* ---------- results ---------- */
+.score-hero{text-align:center;padding:8px 0 22px}
+.score-ring{
+  width:140px;height:140px;margin:0 auto 16px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:conic-gradient(var(--accent) 0deg, var(--accent) var(--deg,0deg), #e8eef8 var(--deg,0deg));
+  position:relative;
+}
+.score-ring::after{
+  content:'';position:absolute;inset:11px;background:#fff;border-radius:50%;
+}
+.score-ring span{position:relative;z-index:1}
+.score-pct{font-size:2rem;font-weight:800;line-height:1}
+.score-sub{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-top:2px}
+.score-line{font-size:1.05rem;font-weight:650}
+.score-msg{color:var(--muted);font-size:.92rem;margin-top:4px}
+
+.review-head-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:26px 0 14px;flex-wrap:wrap;
+}
+.review-head-bar h2{font-size:1.1rem;font-weight:800}
+
+.review-item{
+  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);
+  border-radius:12px;padding:18px 20px;margin-bottom:12px;
+  box-shadow:0 1px 2px rgba(15,23,42,.03);
+}
+.review-item.ok{border-left-color:#22c55e}
+.review-item.no{border-left-color:#ef4444}
+.review-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.tick{font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.tick.ok{color:var(--green)}
+.tick.no{color:var(--red)}
+.review-opt{
+  pointer-events:none;padding:10px 14px;font-size:.9rem;margin-top:7px;cursor:default;
+}
+.review-opt .mark{flex-basis:24px;height:24px;font-size:.72rem}
+.explain{
+  margin-top:12px;padding:12px 15px;background:#f8fafc;border-radius:9px;
+  font-size:.88rem;color:#475569;line-height:1.65;border:1px solid var(--line);
+}
+.explain code{
+  background:#eef2f7;padding:1px 5px;border-radius:4px;
+  font-family:ui-monospace,monospace;font-size:.88em;
+}
+.filter-row{display:flex;gap:8px}
+
+/* browse */
+.browse-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+
+@media (max-width:560px){
+  body{padding:16px 10px 60px}
+  .card{padding:18px;border-radius:14px}
+  .hero h1{font-size:1.4rem}
+  .qtext{font-size:1rem}
+  .topbar{flex-wrap:wrap}
+  .btn{padding:10px 16px;font-size:.9rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= START ================= -->
+  <section id="screen-start">
+    <div class="hero">
+      <h1>CS2A · Object Oriented Programming</h1>
+      <p>Final Exam Review · Set A + Set B · 100 items</p>
+    </div>
+
+    <div class="card">
+      <div class="setting">
+        <h3>Question set</h3>
+        <div class="segmented">
+          <input type="radio" name="set" id="set-all" value="all" checked><label for="set-all">All 100</label>
+          <input type="radio" name="set" id="set-a" value="A"><label for="set-a">Set A · 50</label>
+          <input type="radio" name="set" id="set-b" value="B"><label for="set-b">Set B · 50</label>
+        </div>
+      </div>
+
+      <div class="setting">
+        <h3>Mode</h3>
+        <div class="segmented">
+          <input type="radio" name="mode" id="mode-practice" value="practice" checked><label for="mode-practice">Practice · instant feedback</label>
+          <input type="radio" name="mode" id="mode-exam" value="exam"><label for="mode-exam">Exam · score at the end</label>
+        </div>
+      </div>
+
+      <div class="setting">
+        <label class="checkrow"><input type="checkbox" id="shuffle"> Shuffle question order</label>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary btn-block" id="start-btn">Start review →</button>
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center">
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:14px">
+        Want to read first? Browse every question with the correct answer and explanation shown.
+      </p>
+      <button class="btn" id="browse-btn">📖 Browse all answers</button>
+    </div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="screen-quiz" class="hidden">
+    <div id="quiz-body"></div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="screen-results" class="hidden">
+    <div id="results-body"></div>
+  </section>
+
+  <!-- ================= BROWSE ================= -->
+  <section id="screen-browse" class="hidden">
+    <div class="topbar">
+      <button class="btn btn-ghost" id="browse-back">← Back</button>
+      <div class="counter">Answer key</div>
+      <div class="score">Study mode</div>
+    </div>
+    <div class="browse-tools">
+      <button class="btn" data-bset="all">All</button>
+      <button class="btn" data-bset="A">Set A</button>
+      <button class="btn" data-bset="B">Set B</button>
+    </div>
+    <div id="browse-body"></div>
+  </section>
+
+</div>
+
+<script>
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+
+const code = s => '<pre class="code"><code>' +
+  s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') +
+  '</code></pre>';
+
+const LETTERS = ['A','B','C','D'];
+const shuffleArr = a => {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+/* =====================================================================
+   QUESTION BANK  —  Set B first, then Set A
+   ===================================================================== */
+const QUESTIONS = [
+
+/* ==================== SET B ==================== */
+{ id:'B1', set:'B', type:'mc',
+  q:'Inside a constructor, what does the expression <code>this.name</code> refer to?',
+  options:[
+    'The name parameter that the caller passed into the constructor.',
+    'A single name value that is shared by every object of the class.',
+    'A copy of the name field that is saved after the constructor ends.',
+    'The name field of the object that the constructor is building.'],
+  answer:3,
+  explain:'<code>this</code> is a reference to the object the constructor is building. So <code>this.name</code> is that object’s own <code>name</code> field — the standard way to tell the field apart from a parameter with the same name. It is per-object (not shared), and it is not a copy.'
+},
+
+{ id:'B2', set:'B', type:'mc',
+  q:'A class declares the fields <code>private String course;</code>, <code>private int units;</code>, and <code>private boolean paid;</code> with no starting values, and nothing ever sets them. What do the three fields hold in a new object?',
+  options:['null, 0, and false','an empty String, 0, and false','null, -1, and true','nothing; the code will not compile'],
+  answer:0,
+  explain:'Java gives every field a default value: object references (String included) get <code>null</code>, numeric types get <code>0</code>, and <code>boolean</code> gets <code>false</code>. An empty String is only created when you explicitly write <code>""</code>.'
+},
+
+{ id:'B3', set:'B', type:'tf',
+  q:'A static method of a class may read an instance field such as <code>name</code> directly, without going through any object.',
+  options:['True','False'],
+  answer:1,
+  explain:'Static members belong to the class, not to any single object, so there is no <code>this</code> inside them. A static method must be handed an object reference (e.g. <code>obj.name</code>) before it can touch an instance field.'
+},
+
+{ id:'B4', set:'B', type:'mc',
+  q:'Which reason best explains why a class keeps its fields private and offers public methods instead?',
+  options:[
+    'So the program runs faster, because private fields take up less memory.',
+    'So the fields are hidden even from the other methods of the same class.',
+    'So every change to the data goes through methods that can check it first.',
+    'So the values are saved to a file on disk when the program finally ends.'],
+  answer:2,
+  explain:'That is encapsulation. Private fields stop outside code from writing arbitrary values, and public methods become the single gateway where the rules and validation live.'
+},
+
+{ id:'B5', set:'B', type:'mc',
+  q:'The statements below run inside main. What do they print?' +
+    code(`String a = "BSIT";
+String b = new String("BSIT");
+String c = b;
+System.out.println((a == b) + " " + a.equals(b) + " " + (b == c));`),
+  options:['true true true','false false true','false true true','false true false'],
+  answer:2,
+  explain:'<code>==</code> compares references. <code>a</code> is a literal from the string pool while <code>b</code> is a brand-new object on the heap, so <code>a == b</code> is false. <code>equals</code> compares the characters, so <code>a.equals(b)</code> is true. <code>c</code> was assigned <code>b</code>, so both point at the same object and <code>b == c</code> is true.'
+},
+
+{ id:'B6', set:'B', type:'mc',
+  q:'The statements after the class run inside main. What do they print?' +
+    code(`class Room {
+    String name;
+    int seats;
+
+    Room() { this("Lab", 30); }
+    Room(String name) { this(name, 40); }
+    Room(String name, int seats) {
+        this.name = name;
+        this.seats = seats;
+    }
+}
+
+Room a = new Room();
+Room b = new Room("AVR");
+System.out.println(a.name + a.seats + " " + b.name + b.seats);`),
+  options:['Lab30 AVR30','null0 AVR40','Lab30 null40','Lab30 AVR40'],
+  answer:3,
+  explain:'Constructor chaining: <code>Room()</code> calls <code>this("Lab", 30)</code>, and <code>Room(String)</code> calls <code>this(name, 40)</code>. So <code>a</code> is Lab / 30 and <code>b</code> is AVR / 40. Note <code>a.name + a.seats</code> is string concatenation, giving "Lab30".'
+},
+
+{ id:'B7', set:'B', type:'mc',
+  q:'The statements after the class run inside main. What do they print?' +
+    code(`class Grade {
+    private int score;
+
+    boolean setScore(int s) {
+        if (s < 0 || s > 100) return false;
+        score = s;
+        return true;
+    }
+
+    int getScore() { return score; }
+}
+
+Grade g = new Grade();
+boolean ok = g.setScore(88) && g.setScore(120);
+g.setScore(-5);
+System.out.println(g.getScore() + " " + ok);`),
+  options:['120 false','0 false','88 true','88 false'],
+  answer:3,
+  explain:'<code>setScore(88)</code> stores 88 and returns true, so <code>&&</code> moves on to <code>setScore(120)</code>, which returns false (out of range) — making <code>ok</code> false. Then <code>setScore(-5)</code> is rejected, so the score stays 88.'
+},
+
+{ id:'B8', set:'B', type:'mc',
+  q:'The call <code>new Cart().add("Pen")</code> throws a <code>NullPointerException</code>. What causes it?' +
+    code(`class Cart {
+    private ArrayList<String> items;
+
+    void add(String item) {
+        items.add(item);
+    }
+}`),
+  options:[
+    'items was declared but never created, so it still holds null when add runs.',
+    'ArrayList cannot hold String values unless its type is written as Object.',
+    'The method add has the same name as ArrayList\'s add, so it calls itself.',
+    'items is private, so the add method cannot reach it and receives null.'],
+  answer:0,
+  explain:'A field of type <code>ArrayList</code> is a reference. It was declared but never assigned, so it holds <code>null</code>, and <code>items.add(...)</code> dereferences null. Fix: <code>private ArrayList&lt;String&gt; items = new ArrayList&lt;&gt;();</code>'
+},
+
+{ id:'B9', set:'B', type:'mc',
+  q:'Three Visitor objects are created, and every <code>getId()</code> returns 1 instead of 1, 2, and 3. What is the cause and the fix?' +
+    code(`class Visitor {
+    private int count = 0;
+    private final int id;
+
+    Visitor() {
+        count++;
+        id = count;
+    }
+
+    int getId() { return id; }
+}`),
+  options:[
+    'count belongs to each object and starts at 0 each time; make count static.',
+    'id is final, so it can be set only once; remove final from the id field.',
+    'count++ runs too early; move the line count++ below the line id = count.',
+    'getId() returns the wrong field; return count instead of id from getId().'],
+  answer:0,
+  explain:'<code>count</code> is an <em>instance</em> field, so every Visitor gets its own copy starting at 0 — every id becomes 1. Making <code>count</code> <code>static</code> shares it across all objects so it keeps increasing.'
+},
+
+{ id:'B10', set:'B', type:'mc',
+  q:'Student only accepts grades through <code>addGrade(int)</code>, which refuses values outside 0 to 100. Version A of <code>getGrades()</code> returns the private <code>ArrayList</code> itself. Version B returns <code>new ArrayList&lt;&gt;(grades)</code>. Which version is better?',
+  options:[
+    'Version A, because returning the real list is faster and the field is already private.',
+    'Both are equal, because the grades field is private in both versions of the class.',
+    'Version A, because callers need to delete wrong grades without asking the class first.',
+    'Version B, because callers get a copy and cannot slip an unchecked grade into the list.'],
+  answer:3,
+  explain:'Version B returns a <em>defensive copy</em>. Callers can only change grades through <code>addGrade</code>, which enforces 0–100. Version A hands out the real list, so the validation can be bypassed with <code>getGrades().add(999)</code>.'
+},
+
+{ id:'B11', set:'B', type:'mc',
+  q:'A Library holds Book objects. Books are bought separately, may move to another library, and must stay in the catalog if one library closes. A teammate proposes composition, with Library creating its own books in its constructor. Which judgment is correct?',
+  options:[
+    'Aggregation fits better, because the books are made elsewhere and outlive the library.',
+    'Composition fits, because the library keeps its books inside a list field of its own.',
+    'Association fits better, because a library can never hold more than one book at a time.',
+    'Inheritance fits better, because a Library is a special kind of Book with many pages.'],
+  answer:0,
+  explain:'Aggregation (has-a, weak ownership): the parts are created outside, can be shared or moved, and survive the whole. Composition would mean the Library creates and owns the books, and they die with it.'
+},
+
+{ id:'B12', set:'B', type:'mc',
+  q:'A Student ID must be set once when the object is built, must never change afterward, and must be readable by outside code. Which set of members fits?',
+  options:[
+    '<code>public final String id;</code> set in the constructor; a <code>public setId()</code> for fixes',
+    '<code>private String id;</code> set in the constructor; a <code>public getId()</code> and a <code>setId()</code>',
+    '<code>private final String id;</code> set in the constructor; a <code>public getId()</code> and no setter',
+    '<code>private static final String id;</code> set once in the constructor; a <code>getId()</code>'],
+  answer:2,
+  explain:'Set once → <code>final</code>; never changes → no setter; readable outside → private field with a public getter. A <code>static</code> field would be shared by every student instead of belonging to each one.'
+},
+
+{ id:'B13', set:'B', type:'mc',
+  q:'A Gradebook must keep a list of scores, accept only scores from 0 to 100, and report the average. Which design follows encapsulation?',
+  options:[
+    '<code>public ArrayList&lt;Integer&gt; scores;</code> callers check the range, then call <code>scores.add(...)</code>',
+    '<code>private ArrayList&lt;Integer&gt; scores;</code> <code>getScores()</code> returns the real list for callers to add',
+    '<code>private ArrayList&lt;Integer&gt; scores;</code> <code>setScores(ArrayList)</code> swaps in a list with no checks',
+    '<code>private ArrayList&lt;Integer&gt; scores;</code> <code>addScore(int)</code> checks the range; <code>getAverage()</code> uses it'],
+  answer:3,
+  explain:'Option D keeps the list private and funnels every change through <code>addScore</code>, which enforces 0–100. <code>getAverage()</code> reads the private data from inside the class, where it is allowed.'
+},
+
+{ id:'B14', set:'B', type:'mc',
+  q:'Which keyword makes the class Cashier a subclass of Employee?',
+  options:['<code>implements</code>','<code>extends</code>','<code>inherits</code>','<code>super</code>'],
+  answer:1,
+  explain:'<code>extends</code> creates a subclass of a class. <code>implements</code> is for interfaces; <code>super</code> calls the parent’s constructor or members; <code>inherits</code> is not a Java keyword.'
+},
+
+{ id:'B15', set:'B', type:'mc',
+  q:'Which class is the direct or indirect parent of every Java class?',
+  options:['<code>Object</code>','<code>Class</code>','<code>Main</code>','<code>String</code>'],
+  answer:0,
+  explain:'<code>java.lang.Object</code> is the root of the class hierarchy. Every class that does not say <code>extends</code> implicitly extends Object.'
+},
+
+{ id:'B16', set:'B', type:'tf',
+  q:'If class Receipt is declared <code>final</code>, then <code>class OfficialReceipt extends Receipt</code> fails to compile.',
+  options:['True','False'],
+  answer:0,
+  explain:'True. A <code>final</code> class cannot be extended — the compiler rejects it with “cannot inherit from final Receipt”.'
+},
+
+{ id:'B17', set:'B', type:'mc',
+  q:'Which pair passes the is-a test, so that inheritance is a good fit?',
+  options:[
+    'Car and Engine: a car has an engine inside of it.',
+    'Cashier and Employee: a cashier is a kind of employee.',
+    'Student and Course: a student enrolls in a course.',
+    'Printer and Receipt: a printer prints out a receipt.'],
+  answer:1,
+  explain:'Is-a: a cashier <em>is a kind of</em> employee. The others are has-a (Car–Engine) or uses-a (Student–Course, Printer–Receipt).'
+},
+
+{ id:'B18', set:'B', type:'mc',
+  q:'The statements after the classes run inside main. What do they print?' +
+    code(`class Report {
+    String title() { return "Report"; }
+}
+class GradeReport extends Report {
+    @Override
+    String title() { return "Grades " + super.title(); }
+}
+
+Report r = new GradeReport();
+System.out.println(r.title() + " / " + new Report().title());`),
+  options:['Report / Report','Grades Report / Grades Report','Grades Report / Report','Grades / Report'],
+  answer:2,
+  explain:'<code>r</code> is declared Report but actually holds a GradeReport, so the override runs → "Grades Report". A plain <code>new Report()</code> returns "Report".'
+},
+
+{ id:'B19', set:'B', type:'mc',
+  q:'The statements after the classes run inside main. What do they print?' +
+    code(`class Person { }
+class Student extends Person { }
+class Scholar extends Student { }
+
+Person[] people = { new Person(), new Student(), new Scholar(), new Student() };
+int count = 0;
+for (Person p : people) {
+    if (p instanceof Student) count++;
+}
+System.out.println(count);`),
+  options:['3','2','4','1'],
+  answer:0,
+  explain:'<code>instanceof</code> is true for the class and every subclass. Scholar extends Student extends Person, so both Students and the Scholar match — only the plain Person does not → 3.'
+},
+
+{ id:'B20', set:'B', type:'mc',
+  q:'The compiler picks an overload, and the real object picks an override. The statements after the classes run inside main. What do they print?' +
+    code(`class Pet {
+    String sound() { return "..."; }
+    String greet(Pet p) { return "pet:" + p.sound(); }
+}
+class Cat extends Pet {
+    @Override String sound() { return "meow"; }
+    String greet(Cat c) { return "cat:" + c.sound(); }
+}
+
+Pet a = new Cat();
+Cat b = new Cat();
+System.out.println(a.greet(b) + " " + b.greet(a));`),
+  options:['cat:meow pet:meow','pet:meow cat:meow','pet:... pet:meow','pet:meow pet:meow'],
+  answer:3,
+  explain:'Overloads are chosen by the compiler from the <em>declared</em> types; overrides are chosen by the JVM from the <em>real</em> objects. <code>a</code> is declared Pet, so <code>a.greet(b)</code> calls <code>Pet.greet(Pet)</code>. And <code>b.greet(a)</code> also picks <code>Pet.greet(Pet)</code>, because <code>a</code> is statically a Pet and cannot match <code>greet(Cat)</code> — <code>Cat.greet(Cat)</code> is an overload, not an override. Inside, <code>p.sound()</code> is virtual → "meow". So both print <code>pet:meow</code>.'
+},
+
+{ id:'B21', set:'B', type:'mc',
+  q:'Student fails to compile with the message <code>constructor Person in class Person cannot be applied to given types</code>. What is the cause?' +
+    code(`class Person {
+    private String name;
+    Person(String name) { this.name = name; }
+}
+class Student extends Person {
+    private String course;
+    Student(String name, String course) {
+        this.course = course;
+    }
+}`),
+  options:[
+    'course is private, so the Student constructor is not allowed to assign it.',
+    'Java inserts super() first, but Person has no constructor that takes no arguments.',
+    'A subclass constructor may not take more parameters than its parent does.',
+    'name must be declared again in Student before the constructor can use it.'],
+  answer:1,
+  explain:'Every constructor starts with an implicit <code>super();</code>. Person only has <code>Person(String)</code>, so the no-argument call fails. Fix: put <code>super(name);</code> as the first line of the Student constructor.'
+},
+
+{ id:'B22', set:'B', type:'mc',
+  q:'Calling <code>new Savings().balance()</code> ends with a <code>StackOverflowError</code>. What is the cause?' +
+    code(`class Account {
+    double balance() { return 1000; }
+}
+class Savings extends Account {
+    @Override
+    double balance() { return balance() + 50; }
+}`),
+  options:[
+    '@Override makes Java run both versions, so they keep calling each other.',
+    'Account has no constructor, so the balance value is never set up at all.',
+    '1000 is an int, so returning it from a double method loops without end.',
+    'balance() in Savings calls itself; it should call super.balance() instead.'],
+  answer:3,
+  explain:'Inside <code>Savings.balance()</code>, the name <code>balance()</code> resolves to the method you are already in — infinite recursion. Write <code>return super.balance() + 50;</code>.'
+},
+
+{ id:'B23', set:'B', type:'mc',
+  q:'A GradeHistory must let callers only add a grade and read the latest one. Design A declares <code>class GradeHistory extends ArrayList&lt;Integer&gt;</code>. Design B keeps a private <code>ArrayList&lt;Integer&gt;</code> field and offers <code>add</code> and <code>latest</code>. Which design is better?',
+  options:[
+    'Design B, because callers see only add and latest, so the rules cannot be bypassed.',
+    'Design A, because inheriting from ArrayList saves writing the add method again.',
+    'Design A, because a grade history is a kind of list, so it passes the is-a test.',
+    'Both are equal, because both designs keep the grades inside an ArrayList anyway.'],
+  answer:0,
+  explain:'Design B (composition over inheritance). Extending ArrayList exposes the whole list API — insert at any index, remove, clear — so callers can break the rules. Design B exposes only <code>add</code> and <code>latest</code>.'
+},
+
+{ id:'B24', set:'B', type:'mc',
+  q:'A list may hold both Person and Student objects. A teammate writes <code>Person p = list.get(i); Student s = (Student) p; System.out.println(s.getCourse());</code>. Which review comment is correct?',
+  options:[
+    'Remove the cast, because Java turns a Person into a Student automatically.',
+    'The cast is always safe, because Student extends Person and shares its fields.',
+    'Check p instanceof Student first, because a plain Person makes the cast fail.',
+    'Replace the cast with new Student(p), because a cast copies the whole object.'],
+  answer:2,
+  explain:'A downcast only succeeds when the object really is a Student. A plain Person in the list throws <code>ClassCastException</code>, so guard it with <code>instanceof</code> first (or better, use a polymorphic method).'
+},
+
+{ id:'B25', set:'B', type:'mc',
+  q:'Every vehicle pays 20 pesos per hour, motorcycles pay half that, and trucks pay double plus 100. More vehicle types will be added later. Which design fits?',
+  options:[
+    'Vehicle stores a type String, and fee(int hours) picks a rate with if-else on it.',
+    'Vehicle has fee(int hours) returning 20 * hours; Motorcycle and Truck override fee().',
+    'Motorcycle and Truck each write their own fee() with no shared parent class.',
+    'Truck extends Motorcycle, so it can reuse the half rate and then double it.'],
+  answer:1,
+  explain:'Polymorphism: one common Vehicle with an overridable <code>fee()</code> lets each subclass supply its own rate, and a new type means a new subclass — no existing code changes.'
+},
+
+{ id:'B26', set:'B', type:'mc',
+  q:'Person has a private <code>name</code> field and <code>public String toString() { return name; }</code>. Student adds a <code>course</code> field and must print <code>name (course)</code> without repeating Person’s code. Which method should Student declare?',
+  options:[
+    '<code>@Override public String toString() { return name + " (" + course + ")"; }</code>',
+    '<code>@Override public String toString() { return toString() + " (" + course + ")"; }</code>',
+    '<code>@Override public String toString() { return super.toString() + " (" + course + ")"; }</code>',
+    '<code>@Override String toString() { return super.toString() + " (" + course + ")"; }</code>'],
+  answer:2,
+  explain:'<code>super.toString()</code> reuses Person’s version. Option A cannot see the private <code>name</code> field; option B would call itself forever; option D drops the <code>public</code> modifier, which is a compile error when reducing visibility.'
+},
+
+{ id:'B27', set:'B', type:'mc',
+  q:'Shape is declared as <code>abstract class Shape</code>. What happens to the statement <code>Shape s = new Shape();</code>?',
+  options:[
+    'It compiles and builds a Shape whose methods all return zero.',
+    'It fails to compile, because an abstract class cannot be instantiated.',
+    'It compiles, but it throws an exception when the line runs.',
+    'It compiles only if Shape has a constructor with no parameters.'],
+  answer:1,
+  explain:'An abstract class cannot be instantiated — <code>new Shape()</code> is a compile-time error. You may still declare a reference of that type and point it at a concrete subclass.'
+},
+
+{ id:'B28', set:'B', type:'mc',
+  q:'An interface declares <code>double area();</code> with no body and no modifiers. Which modifiers does Java add to it automatically?',
+  options:['<code>private abstract</code>','<code>public static</code>','<code>protected final</code>','<code>public abstract</code>'],
+  answer:3,
+  explain:'Interface methods are implicitly <code>public abstract</code>, which is why an implementing class must write <code>public</code> on its version.'
+},
+
+{ id:'B29', set:'B', type:'tf',
+  q:'An abstract method may have a body, as in <code>abstract double area() { return 0; }</code>.',
+  options:['True','False'],
+  answer:1,
+  explain:'False. An abstract method is a signature with no body. Combining <code>abstract</code> with a body is a compile error.'
+},
+
+{ id:'B30', set:'B', type:'mc',
+  q:'Receipt and Transcript are unrelated classes, but both implement the interface <code>Printable</code>. What does this give the program?',
+  options:[
+    'Both classes inherit the fields and constructors that Printable stores.',
+    'Code can treat both as Printable and call print() without knowing the class.',
+    'Java can now build Printable objects directly with new Printable().',
+    'Both classes give up their one superclass in order to use Printable.'],
+  answer:1,
+  explain:'An interface gives unrelated classes a common type. A loop over <code>Printable</code> can call <code>print()</code> without knowing (or caring) whether the object is a Receipt or a Transcript.'
+},
+
+{ id:'B31', set:'B', type:'mc',
+  q:'The statements after the types run inside main. What do they print?' +
+    code(`interface Shape { double area(); }
+class Square implements Shape {
+    double side;
+    Square(double side) { this.side = side; }
+    public double area() { return side * side; }
+}
+class Circle implements Shape {
+    public double area() { return 3; }
+}
+
+Shape[] shapes = { new Square(2), new Circle(), new Square(1) };
+double sum = 0;
+for (Shape s : shapes) sum += s.area();
+System.out.println(sum);`),
+  options:['6.0','8.0','9.0','0.0'],
+  answer:1,
+  explain:'Square(2) → 4.0, Circle → 3.0, Square(1) → 1.0. The sum is 4 + 3 + 1 = 8.0. (The printed exam sheet accidentally listed 8.0 twice — the answer is 8.0.)'
+},
+
+{ id:'B32', set:'B', type:'mc',
+  q:'The statement after the classes runs inside main. What does it print?' +
+    code(`abstract class Shape {
+    Shape() { System.out.print("shape "); }
+    abstract String name();
+    void show() { System.out.print(name()); }
+}
+class Box extends Shape {
+    Box() { System.out.print("box "); }
+    String name() { return "BOX"; }
+}
+
+new Box().show();`),
+  options:['shape box BOX','box BOX','box shape BOX','A compile error, since Shape is abstract'],
+  answer:0,
+  explain:'Superclass constructors run first: Shape() prints "shape ", then Box() prints "box ", then <code>show()</code> prints <code>name()</code> → "BOX".'
+},
+
+{ id:'B33', set:'B', type:'mc',
+  q:'The statements after the types run inside main. What do they print?' +
+    code(`interface Payable { double due(); }
+interface Discountable { double rate(); }
+class Fee implements Payable, Discountable {
+    public double due() { return 2000; }
+    public double rate() { return 0.25; }
+}
+
+Fee f = new Fee();
+Payable p = f;
+Discountable d = f;
+System.out.println(p.due() * (1 - d.rate()) + " " + (p == d));`),
+  options:['1500.0 false','500.0 true','1500.0 true','2000.0 true'],
+  answer:2,
+  explain:'<code>p</code> and <code>d</code> both refer to the same Fee object, so <code>p == d</code> is true. 2000 × (1 − 0.25) = 1500.0.'
+},
+
+{ id:'B34', set:'B', type:'mc',
+  q:'Receipt fails to compile with <code>Receipt is not abstract and does not override abstract method getAmountDue() in Payable</code>. Which change fixes it and keeps both interfaces?' +
+    code(`interface Printable { void print(); }
+interface Payable { double getAmountDue(); }
+class Receipt implements Printable, Payable {
+    public void print() { System.out.println("Receipt"); }
+}`),
+  options:[
+    'Add public double getAmountDue() to Receipt with a body that returns the amount.',
+    'Mark print() as default inside Receipt so the class counts as complete.',
+    'Change implements to extends, because Receipt uses more than one contract.',
+    'Add the abstract keyword to getAmountDue() in Payable to make it optional.'],
+  answer:0,
+  explain:'A concrete class that implements an interface must supply a body for every abstract method it inherits. Only <code>getAmountDue()</code> is missing, so implementing it (as <code>public</code>) fixes the error.'
+},
+
+{ id:'B35', set:'B', type:'mc',
+  q:'Kiosk fails to compile with <code>Kiosk inherits unrelated defaults for snap()</code>. What is the cause and the fix?' +
+    code(`interface Camera {
+    default String snap() { return "photo"; }
+}
+interface Copier {
+    default String snap() { return "copy"; }
+}
+class Kiosk implements Camera, Copier { }`),
+  options:[
+    'A class may implement only one interface that has default methods; remove Copier from Kiosk.',
+    'Both interfaces give snap() a body; Kiosk must override snap() and may call Camera.super.snap().',
+    'Default methods must also be static; add the static keyword to both snap() methods to fix it.',
+    'Kiosk needs a constructor that chooses which interface\'s snap() method will run for it.'],
+  answer:1,
+  explain:'Two inherited defaults with the same signature create a conflict. The class must override <code>snap()</code> itself, and can pick a specific version with <code>Camera.super.snap()</code> or <code>Copier.super.snap()</code>.'
+},
+
+{ id:'B36', set:'B', type:'mc',
+  q:'Every Report subclass must supply its own <code>body()</code> text. Option 1 declares <code>abstract String body();</code> in the abstract class Report. Option 2 gives Report a normal <code>body()</code> that returns an empty String. Which option is better?',
+  options:[
+    'Option 2, because a default empty body lets each subclass skip the method safely.',
+    'Option 2, because abstract methods make every subclass slower when it runs.',
+    'Option 1, because a subclass that forgets body() is stopped by the compiler.',
+    'Both are equal, because every subclass is expected to override body() anyway.'],
+  answer:2,
+  explain:'An abstract method turns a forgotten implementation into a compile-time error. A silent empty default hides the mistake until someone runs the program and gets a blank report.'
+},
+
+{ id:'B37', set:'B', type:'mc',
+  q:'Receipt, Transcript, and Memo all implement <code>Printable</code>. Signature A is <code>void printAll(ArrayList&lt;Receipt&gt; docs)</code>. Signature B is <code>void printAll(List&lt;Printable&gt; docs)</code>. Which signature is the better design?',
+  options:[
+    'Signature A, because a concrete class type lets the method call more methods.',
+    'Signature B, because it accepts any kind of list holding any Printable document.',
+    'Signature A, because an interface type cannot be written inside the &lt;&gt; brackets.',
+    'Both are equal, because Receipt implements Printable, so A accepts Memos as well.'],
+  answer:1,
+  explain:'Signature B programs to the abstraction. <code>List&lt;Printable&gt;</code> accepts a list of Receipts, of Transcripts, of Memos, or a mixed list — anything Printable. Signature A is locked to Receipt.'
+},
+
+{ id:'B38', set:'B', type:'mc',
+  q:'A Subject class has an <code>int units</code> field. <code>Arrays.sort</code> must order Subject objects from the fewest units to the most. Which declaration fits?',
+  options:[
+    '<code>implements Comparable&lt;Subject&gt;</code>; <code>compareTo</code> returns <code>Integer.compare(units, other.units)</code>',
+    '<code>extends Comparable&lt;Subject&gt;</code>; <code>compareTo</code> returns <code>Integer.compare(units, other.units)</code>',
+    '<code>implements Comparable&lt;Subject&gt;</code>; <code>compareTo</code> returns <code>Integer.compare(other.units, units)</code>',
+    '<code>implements Comparable&lt;Subject&gt;</code>; <code>compareTo</code> returns the boolean <code>units &lt; other.units</code>'],
+  answer:0,
+  explain:'<code>Comparable</code> is an interface → <code>implements</code>. <code>compareTo</code> must return an <code>int</code>, and <code>Integer.compare(units, other.units)</code> puts the smaller value first (ascending). The third option reverses the order; the fourth returns a boolean, which will not compile.'
+},
+
+{ id:'B39', set:'B', type:'mc',
+  q:'Every school fee stores a <code>code</code> and an <code>amount</code> once, every fee type must compute its own penalty, and every fee must work wherever a <code>Payable</code> is expected. Which declaration fits?',
+  options:[
+    '<code>interface Fee extends Payable</code>, with code and amount fields and a penalty() method',
+    '<code>class Fee extends Payable</code>, with code and amount fields and penalty() returning 0',
+    '<code>abstract class Fee extends Payable</code>, with fields and an abstract penalty()',
+    '<code>abstract class Fee implements Payable</code>, with code and amount fields and abstract penalty()'],
+  answer:3,
+  explain:'Fields (state) plus an abstract method → an abstract class. <code>Payable</code> is an interface, so the class <code>implements</code> it (not <code>extends</code>).'
+},
+
+{ id:'B40', set:'B', type:'mc',
+  q:'Which <code>BufferedWriter</code> method writes a line break into the file?',
+  options:['<code>nextLine()</code>','<code>newLine()</code>','<code>readLine()</code>','<code>println()</code>'],
+  answer:1,
+  explain:'<code>BufferedWriter.newLine()</code> writes the platform line separator. <code>readLine()</code> belongs to BufferedReader; <code>nextLine()</code> belongs to Scanner; <code>println()</code> belongs to PrintStream/PrintWriter.'
+},
+
+{ id:'B41', set:'B', type:'mc',
+  q:'Which Swing component lets the user type one line of input, such as a student ID?',
+  options:['<code>JTextArea</code>','<code>JTextField</code>','<code>JLabel</code>','<code>JPanel</code>'],
+  answer:1,
+  explain:'<code>JTextField</code> is the single-line text input. <code>JTextArea</code> is multi-line, <code>JLabel</code> is display-only, and <code>JPanel</code> is a container.'
+},
+
+{ id:'B42', set:'B', type:'tf',
+  q:'A <code>finally</code> block still runs when the <code>try</code> block ends with a <code>return</code> statement.',
+  options:['True','False'],
+  answer:0,
+  explain:'True. The <code>finally</code> block runs on every exit path from the try block — normal completion, <code>return</code>, <code>break</code>, <code>continue</code>, or a thrown exception.'
+},
+
+{ id:'B43', set:'B', type:'mc',
+  q:'Which statement correctly describes a checked exception?',
+  options:[
+    'The compiler forces code to catch it or declare it, as with IOException.',
+    'It happens only at compile time, so a running program never meets one.',
+    'It extends RuntimeException, just as NullPointerException does.',
+    'The JVM handles it by itself, so catching it is never needed in code.'],
+  answer:0,
+  explain:'A checked exception (anything extending <code>Exception</code> but not <code>RuntimeException</code>) must be caught or declared with <code>throws</code>. <code>RuntimeException</code>s are unchecked.'
+},
+
+{ id:'B44', set:'B', type:'mc',
+  q:'The code below sits inside main. What happens?' +
+    code(`try {
+    int[] a = new int[2];
+    a[5] = 1;
+} catch (Exception e) {
+    System.out.println("general");
+} catch (ArrayIndexOutOfBoundsException e) {
+    System.out.println("index");
+}`),
+  options:[
+    'It does not compile, because the second catch can never be reached.',
+    'It prints general and then index, because both catch blocks match.',
+    'It prints index, because Java picks the most specific catch block.',
+    'It prints general, because the first catch block that matches wins.'],
+  answer:0,
+  explain:'<code>Exception</code> is the parent of every exception, so the first catch already handles everything. The later, more specific catch can never be reached — a compile-time error. Catch blocks must be ordered from most specific to most general.'
+},
+
+{ id:'B45', set:'B', type:'mc',
+  q:'<code>LowBalanceException</code> extends <code>Exception</code> and passes its message to <code>super</code>. <code>withdraw</code> is a static method of Main, and the code after it runs inside main. What does it print?' +
+    code(`static double withdraw(double bal, double amt) throws LowBalanceException {
+    if (amt > bal) throw new LowBalanceException("need " + (amt - bal));
+    return bal - amt;
+}
+
+double bal = 100;
+try {
+    bal = withdraw(bal, 30);
+    bal = withdraw(bal, 90);
+    bal = withdraw(bal, 10);
+} catch (LowBalanceException e) {
+    System.out.print(e.getMessage() + " ");
+}
+System.out.println(bal);`),
+  options:['need 20.0 60.0','need 20 70.0','need 20.0 -20.0','need 20.0 70.0'],
+  answer:3,
+  explain:'First call: 100 − 30 = 70. Second call: 90 &gt; 70, so it throws with message "need " + (90 − 70) = <code>need 20.0</code> (a double). The assignment never happens, so <code>bal</code> stays 70.0, and the third call is skipped. Output: <code>need 20.0 70.0</code>.'
+},
+
+{ id:'B46', set:'B', type:'mc',
+  q:'The statements after the class run inside main. What do they print?' +
+    code(`class Door implements AutoCloseable {
+    String name;
+    Door(String name) {
+        this.name = name;
+        System.out.print("open " + name + " ");
+    }
+    public void close() { System.out.print("close " + name + " "); }
+}
+
+try (Door a = new Door("A"); Door b = new Door("B")) {
+    System.out.print("use ");
+    throw new IllegalStateException();
+} catch (IllegalStateException e) {
+    System.out.print("caught");
+}`),
+  options:[
+    'open A open B use caught close B close A',
+    'open A open B use close A close B caught',
+    'open A open B use close B close A caught',
+    'open A open B use caught'],
+  answer:2,
+  explain:'Resources are opened left to right ("open A", "open B"), the body runs ("use "), then try-with-resources closes them in <em>reverse</em> order ("close B", "close A") before the exception reaches the catch block ("caught").'
+},
+
+{ id:'B47', set:'B', type:'mc',
+  q:'The last line below throws a <code>NumberFormatException</code>. What is the cause?' +
+    code(`String line = "Ana, 92";
+String[] parts = line.split(",");
+int score = Integer.parseInt(parts[1]);`),
+  options:[
+    'Arrays from split start at index 1, so parts[1] holds the name Ana.',
+    'parts[1] is already an int, so parseInt refuses to convert it again.',
+    'parts[1] is " 92" with a leading space; parse parts[1].trim() instead.',
+    'parseInt only accepts numbers written with three digits, such as 092.'],
+  answer:2,
+  explain:'<code>split(",")</code> on <code>"Ana, 92"</code> gives <code>["Ana", " 92"]</code> — the space is kept. <code>Integer.parseInt(" 92")</code> rejects it. Use <code>parts[1].trim()</code>.'
+},
+
+{ id:'B48', set:'B', type:'mc',
+  q:'The method below fails to compile with <code>unreported exception IOException; must be caught or declared to be thrown</code>, even though it catches <code>FileNotFoundException</code>. Why?' +
+    code(`static String firstLine(String path) {
+    try (BufferedReader r = new BufferedReader(new FileReader(path))) {
+        return r.readLine();
+    } catch (FileNotFoundException e) {
+        return "missing";
+    }
+}`),
+  options:[
+    'FileNotFoundException is an unchecked exception, so the compiler ignores that catch block.',
+    'readLine() and close() can throw IOException, which is wider than FileNotFoundException.',
+    'try-with-resources may not hold a return statement inside its try block, so it fails.',
+    'A catch block that returns a value hides the thrown exception from the compiler\'s check.'],
+  answer:1,
+  explain:'<code>readLine()</code> declares <code>throws IOException</code>, and closing the BufferedReader can also throw <code>IOException</code>. Catching only the narrower <code>FileNotFoundException</code> leaves the wider one unreported. Catch <code>IOException</code>, or add <code>throws IOException</code> to the header.'
+},
+
+{ id:'B49', set:'B', type:'mc',
+  q:'A desktop records app loads <code>students.csv</code> at startup. On a first run the file does not exist yet. Which response is best?',
+  options:[
+    'Show the full stack trace, so the user knows which line of code failed to run.',
+    'Fill the list with made-up sample records so the window never looks empty.',
+    'Close the app right away, because the program cannot work without the file.',
+    'Start with an empty list and show a short note that no saved records were found.'],
+  answer:3,
+  explain:'A missing file on the first run is normal, not an emergency. Start with an empty list and tell the user clearly. Stack traces are for developers; fake data is misleading; quitting is unnecessary.'
+},
+
+{ id:'B50', set:'B', type:'mc',
+  q:'A loader catches <code>NumberFormatException e</code> for a bad score. Option 1 throws <code>new InvalidRecordException("Bad score in line 4")</code>. Option 2 throws <code>new InvalidRecordException("Bad score in line 4", e)</code>. Which option is better?',
+  options:[
+    'Option 1, because passing e makes the user see the whole stack trace on screen.',
+    'Option 1, because a checked exception is not able to carry another exception.',
+    'Both are equal, because getMessage() returns the same text in either option.',
+    'Option 2, because the original exception stays attached as the cause for debugging.'],
+  answer:3,
+  explain:'Passing the original exception as the <em>cause</em> preserves the full stack trace for debugging while the new message stays short and readable for the user.'
+},
+
+/* ==================== SET A ==================== */
+{ id:'A1', set:'A', type:'mc',
+  q:'Which pair of rules must every Java constructor follow?',
+  options:[
+    'Its name matches the class name exactly, and it declares a void return type.',
+    'Its name may be any verb, and it must return the object that it builds.',
+    'Its name matches the class name exactly, and it declares no return type.',
+    'Its name starts with the word new, and it declares the class as its return type.'],
+  answer:2,
+  explain:'A constructor has exactly the class name and declares <em>no</em> return type at all — not even <code>void</code>. If you write <code>void</code>, Java treats it as an ordinary method.'
+},
+
+{ id:'A2', set:'A', type:'mc',
+  q:'A Student class needs one shared value for the maximum load of 24 units that can never change. Which declaration is correct?',
+  options:[
+    '<code>public final int MAX_UNITS = 24;</code>',
+    '<code>public static Integer MAX_UNITS = 24;</code>',
+    '<code>public static final int MAX_UNITS = 24;</code>',
+    '<code>public static final int MAX_UNITS;</code>'],
+  answer:2,
+  explain:'Shared by all objects → <code>static</code>. Never changes → <code>final</code>. Whole number → <code>int</code>. And a <code>final</code> field must be given its value when it is declared.'
+},
+
+{ id:'A3', set:'A', type:'tf',
+  q:'In a UML class diagram, a filled (solid) diamond drawn at the whole’s end of a line shows composition, where the whole creates its parts, and the parts are discarded with it.',
+  options:['True','False'],
+  answer:0,
+  explain:'True. Filled diamond = composition (strong ownership, parts die with the whole). Hollow diamond = aggregation (weak ownership, parts can exist independently).'
+},
+
+{ id:'A4', set:'A', type:'mc',
+  q:'A Laptop class had no constructor, and the line <code>new Laptop()</code> compiled. A teammate then adds one constructor <code>Laptop(String serial)</code>. What happens to the existing line <code>new Laptop()</code>?',
+  options:[
+    'It still compiles, and the serial field of the new laptop is simply set to null.',
+    'It stops compiling, because Java no longer adds the free no-argument constructor.',
+    'It still compiles, but it throws a NullPointerException as soon as it runs.',
+    'It compiles only after the new constructor is marked with the public modifier.'],
+  answer:1,
+  explain:'Java only supplies the free no-argument constructor when the class declares <em>no</em> constructor at all. Adding <code>Laptop(String)</code> removes it, so <code>new Laptop()</code> stops compiling.'
+},
+
+{ id:'A5', set:'A', type:'mc',
+  q:'The statements after the class run inside main. What do they print?' +
+    code(`class Tally {
+    int count;
+}
+
+Tally a = new Tally();
+Tally b = a;
+Tally c = new Tally();
+b.count = 5;
+c.count = 5;
+System.out.println(a.count + " " + (a == b) + " " + (a == c));`),
+  options:['5 true false','0 true false','5 true true','0 false false'],
+  answer:0,
+  explain:'<code>b = a</code> copies the reference, so a and b point at the same object — <code>b.count = 5</code> is visible through a, and <code>a == b</code> is true. <code>c</code> is a separate object, so <code>a == c</code> is false.'
+},
+
+{ id:'A6', set:'A', type:'mc',
+  q:'The statements after the class run inside main. What do they print?' +
+    code(`class Ticket {
+    static int issued = 0;
+    int number;
+
+    Ticket() {
+        issued++;
+        number = issued * 10;
+    }
+}
+
+Ticket a = new Ticket();
+Ticket b = new Ticket();
+Ticket c = b;
+c.number += 5;
+System.out.println(a.number + " " + b.number + " " + Ticket.issued);`),
+  options:['10 20 2','10 25 3','10 25 2','10 15 2'],
+  answer:2,
+  explain:'<code>issued</code> is static and shared: after two tickets it is 2. a.number = 10, b.number = 20, and <code>c = b</code> means <code>c.number += 5</code> changes the same object b points at → 25.'
+},
+
+{ id:'A7', set:'A', type:'mc',
+  q:'A Section object <code>s</code> keeps its names in a private <code>ArrayList</code>, and its <code>getRoster()</code> method returns <code>new ArrayList&lt;&gt;(roster)</code>. The roster already holds Ana and Ben. What do these statements print?' +
+    code(`ArrayList<String> view = s.getRoster();
+view.add("Cara");
+view.remove("Ana");
+s.enroll("Dan");
+System.out.println(s.size() + " " + view);`),
+  options:['3 [Ben, Cara]','3 [Ben, Cara, Dan]','2 [Ben, Cara]','2 [Ana, Ben]'],
+  answer:0,
+  explain:'<code>getRoster()</code> returns a copy, so adding "Cara" and removing "Ana" only touch the copy. The real roster still has Ana and Ben, and <code>enroll("Dan")</code> makes it 3. The copy prints as <code>[Ben, Cara]</code>.'
+},
+
+{ id:'A8', set:'A', type:'mc',
+  q:'The call <code>new Workstation("LAB1-PC1").getHostname()</code> returns null instead of LAB1-PC1. What causes the problem?' +
+    code(`class Workstation {
+    private String hostname;
+
+    Workstation(String hostname) {
+        hostname = hostname;
+    }
+
+    String getHostname() {
+        return hostname;
+    }
+}`),
+  options:[
+    '<code>hostname = hostname</code> copies the parameter onto itself, so the field stays null.',
+    'The field hostname is private, so getHostname() is not allowed to read it.',
+    'The constructor has no return type, so Java skips it and runs a default one.',
+    'The text LAB1-PC1 is a literal, so it is erased as soon as the constructor ends.'],
+  answer:0,
+  explain:'<code>hostname = hostname</code> assigns the parameter to itself; the field is never written and keeps its default <code>null</code>. Fix: <code>this.hostname = hostname;</code>'
+},
+
+{ id:'A9', set:'A', type:'mc',
+  q:'Two Book objects <code>a</code> and <code>b</code> have the same ISBN. <code>a.equals(b)</code> returns true, but <code>list.contains(b)</code> returns false when the ArrayList holds only <code>a</code>. Why, and what is the fix?' +
+    code(`class Book {
+    private final String isbn;
+
+    Book(String isbn) {
+        this.isbn = isbn;
+    }
+
+    public boolean equals(Book other) {
+        return other != null && isbn.equals(other.isbn);
+    }
+}`),
+  options:[
+    'Book has no hashCode method, so contains cannot find b; add a hashCode method only.',
+    'equals(Book) only overloads equals; write equals(Object other) with @Override and cast it.',
+    'contains always compares with ==; loop over the list and call equals on each book instead.',
+    'ArrayList cannot read the private isbn field; make the isbn field public so it can compare.'],
+  answer:1,
+  explain:'<code>equals(Book)</code> has a different parameter type from <code>equals(Object)</code>, so it <em>overloads</em> instead of overriding. ArrayList calls <code>equals(Object)</code>, which falls back to reference comparison. Write <code>public boolean equals(Object other)</code>, check with <code>instanceof</code>, cast, and add a matching <code>hashCode()</code>.'
+},
+
+{ id:'A10', set:'A', type:'mc',
+  q:'Two designs protect a BankAccount whose balance must never be negative. Design A keeps balance private and offers a public <code>setBalance(double value)</code>. Design B keeps balance private and offers <code>deposit(double)</code> and <code>withdraw(double)</code>, which return false for amounts that are zero, negative, or larger than the balance. Which design is better?',
+  options:[
+    'Design A, because a setter follows the standard naming pattern and gives callers more freedom.',
+    'Design A, because Design B adds extra methods that make the class slower and harder to test.',
+    'Both are equal, because balance is private in both designs and is therefore already protected.',
+    'Design B, because every change to balance goes through methods that enforce the rule in one place.'],
+  answer:3,
+  explain:'Design B funnels every change through <code>deposit</code>/<code>withdraw</code>, which enforce the "never negative" rule in one place. A public setter would let any caller break the rule.'
+},
+
+{ id:'A11', set:'A', type:'mc',
+  q:'A <code>BankAccount(String owner, double openingBalance)</code> constructor throws <code>IllegalArgumentException</code> when owner is null or blank, or when openingBalance is below 0. Which set of test inputs checks these rules best?',
+  options:[
+    '("Ana", 100.0), ("Ben", 500.0), ("Cara", 1000.0), and ("Dan", 50.0)',
+    '("Ana", 0.0), ("Ana", -0.01), (" ", 100.0), and (null, 100.0)',
+    '("Ana", -100.0), ("Ana", -500.0), ("Ana", -1.0), and ("Ana", -0.01)',
+    '(null, -1.0), ("", -5.0), (" ", -0.5), and (null, -100.0)'],
+  answer:1,
+  explain:'Boundary and invalid cases matter: 0.0 is legal (below 0 is not), −0.01 is illegal, and blank and null owners are illegal. Option B hits the boundary, the negative side, and both bad-owner rules. The others only repeat valid — or only invalid — inputs.'
+},
+
+{ id:'A12', set:'A', type:'mc',
+  q:'A canteen Receipt class needs three things: (1) numbers in sequence, such as R-001 then R-002, (2) one VAT rate of 0.12 that never changes, and (3) an item list that outside code may read but not change. Which set of members fits all three?',
+  options:[
+    '<code>private int nextNo; public static final double VAT = 0.12; getItems() returns new ArrayList&lt;&gt;(items)</code>',
+    '<code>private static int nextNo; public static final double VAT = 0.12; getItems() returns new ArrayList&lt;&gt;(items)</code>',
+    '<code>private static int nextNo; public static double VAT = 0.12; getItems() returns items, the real list</code>',
+    '<code>private static int nextNo; public final double VAT = 0.12; getItems() returns items, the real list</code>'],
+  answer:1,
+  explain:'(1) A counter shared by all receipts → <code>static</code>. (2) A VAT constant → <code>static final</code>. (3) Read-only list → return a defensive copy.'
+},
+
+{ id:'A13', set:'A', type:'mc',
+  q:'You are designing a class-scheduling feature. A Schedule creates its own TimeSlot objects inside its constructor, and a TimeSlot means nothing outside its schedule. A Section receives Student objects that the registrar created elsewhere, and one student may be in many sections. An Enrollment keeps a field that refers to one Student. Which set of relationships should the class diagram show?',
+  options:[
+    'Schedule-TimeSlot: aggregation; Section-Student: composition; Enrollment-Student: association',
+    'Schedule-TimeSlot: composition; Section-Student: composition; Enrollment-Student: dependency',
+    'Schedule-TimeSlot: association; Section-Student: aggregation; Enrollment-Student: composition',
+    'Schedule-TimeSlot: composition; Section-Student: aggregation; Enrollment-Student: association'],
+  answer:3,
+  explain:'Schedule creates its TimeSlots → composition. Section receives Students created by the registrar, and one student can be in many sections → aggregation. Enrollment simply holds a reference to one Student → association.'
+},
+
+{ id:'A14', set:'A', type:'mc',
+  q:'Person has only the constructor <code>Person(String name)</code>. Which statement must be the first line of a Student constructor to build the Person part with the given name?',
+  options:['<code>this(name);</code>','<code>Person(name);</code>','<code>super.name = name;</code>','<code>super(name);</code>'],
+  answer:3,
+  explain:'<code>super(name)</code> calls the parent constructor, and it must be the first statement of the subclass constructor.'
+},
+
+{ id:'A15', set:'A', type:'mc',
+  q:'Which modifier keeps a method inherited and callable by subclasses, but stops every subclass from overriding it?',
+  options:['<code>final</code>','<code>private</code>','<code>protected</code>','<code>abstract</code>'],
+  answer:0,
+  explain:'<code>final</code> on a method means subclasses inherit it but may not override it. <code>private</code> would make it invisible; <code>protected</code> invites overriding; <code>abstract</code> <em>requires</em> it.'
+},
+
+{ id:'A16', set:'A', type:'tf',
+  q:'A Java class may extend two superclasses at once, as in <code>class TeachingAssistant extends Student, Instructor</code>.',
+  options:['True','False'],
+  answer:1,
+  explain:'False. Java allows only single inheritance of classes, so that line will not compile. A class may <em>implement</em> several interfaces, though.'
+},
+
+{ id:'A17', set:'A', type:'mc',
+  q:'Which statement correctly contrasts method overloading with method overriding?',
+  options:[
+    'Overloading keeps the same signature in a subclass; overriding needs a different parameter list inside the same class.',
+    'Overloading is picked by the JVM from the real object at run time; overriding is picked by the compiler from the argument types.',
+    'Overloading and overriding both keep the same parameter list, and the two differ only in the return type that they declare.',
+    'Overloading changes the parameter list and the compiler picks it; overriding keeps the signature and the JVM picks it at run time.'],
+  answer:3,
+  explain:'Overloading = same name, different parameter list, resolved by the compiler from the declared argument types. Overriding = same signature in a subclass, resolved by the JVM from the real object at run time.'
+},
+
+{ id:'A18', set:'A', type:'mc',
+  q:'None of the constructors below writes <code>super(...)</code>. What does the statement <code>new SmartPhone("X1");</code> print?' +
+    code(`class Device {
+    Device() { System.out.print("D "); }
+}
+class Phone extends Device {
+    Phone() { System.out.print("P "); }
+}
+class SmartPhone extends Phone {
+    SmartPhone(String model) { System.out.print(model + " "); }
+}`),
+  options:['D P X1','X1 P D','X1','P X1'],
+  answer:0,
+  explain:'Constructors run top-down. SmartPhone’s constructor implicitly calls <code>super()</code> → Phone’s constructor, which implicitly calls <code>super()</code> → Device. So: "D ", "P ", then "X1 ".'
+},
+
+{ id:'A19', set:'A', type:'mc',
+  q:'Trace which overload the compiler picks for each call. The statements after the class run inside main. What do they print?' +
+    code(`class Printer {
+    String show(int n) { return "int:" + n; }
+    String show(double d) { return "double:" + d; }
+    String show(String s) { return "String:" + s; }
+}
+
+Printer p = new Printer();
+System.out.println(p.show('B') + " " + p.show(5L) + " " + p.show(3 + 4));`),
+  options:['String:B double:5.0 int:7','int:66 int:5 int:7','int:66 double:5.0 int:7','int:B double:5 int:7'],
+  answer:2,
+  explain:'<code>\'B\'</code> is a char: there is no <code>show(char)</code>, so it widens to <code>int</code> (66) → int:66. <code>5L</code> is a long: there is no <code>show(long)</code>, and long widens to double (not int) → double:5.0. <code>3 + 4</code> is an int → int:7.'
+},
+
+{ id:'A20', set:'A', type:'mc',
+  q:'A StudentSavings object is stored in an Account variable. The statements after the classes run inside main. What do they print?' +
+    code(`class Account {
+    double fee() { return 50; }
+    double monthEnd(double bal) { return bal - fee(); }
+}
+class Savings extends Account {
+    @Override double fee() { return 10; }
+}
+class StudentSavings extends Savings {
+    @Override double fee() { return super.fee() / 2; }
+}
+
+Account a = new StudentSavings();
+System.out.println(a.monthEnd(1000));`),
+  options:['950.0','990.0','975.0','995.0'],
+  answer:3,
+  explain:'<code>monthEnd</code> is inherited from Account and calls the virtual <code>fee()</code>, so the JVM picks the most-derived version: StudentSavings.fee() = Savings.fee() / 2 = 10 / 2 = 5. Then 1000 − 5 = 995.0.'
+},
+
+{ id:'A21', set:'A', type:'mc',
+  q:'A senior citizen should pay 80% of the amount, but the code below prints 500.0 instead of 400.0. What is the cause?' +
+    code(`class Payment {
+    double total(double amount) { return amount; }
+}
+class SeniorPayment extends Payment {
+    double total(int amount) { return amount * 0.80; }
+}
+
+Payment p = new SeniorPayment();
+System.out.println(p.total(500.0));`),
+  options:[
+    'The variable type Payment forces Java to run the parent\'s version of every method it calls.',
+    'total(int) has a different parameter type, so it overloads total(double) instead of overriding it.',
+    'The literal 0.80 is a double, so the multiplication result is cut back to the int value 500.',
+    'SeniorPayment has no constructor that calls super(...), so its methods are never attached.'],
+  answer:1,
+  explain:'<code>total(int)</code> has a different parameter type, so it <em>overloads</em> rather than overrides. The compiler picks from the declared type of <code>p</code> (Payment) and the argument (500.0 is a double) → <code>Payment.total(double)</code>, which returns 500.0. Changing the parameter to <code>double</code> fixes it.'
+},
+
+{ id:'A22', set:'A', type:'mc',
+  q:'The developer expected <code>tricycle/3 tricycle</code>. The statements after the classes run inside main. What do they actually print?' +
+    code(`class Vehicle {
+    String kind = "vehicle";
+    int wheels() { return 4; }
+    String describe() { return kind + "/" + wheels(); }
+}
+class Tricycle extends Vehicle {
+    String kind = "tricycle";
+    @Override int wheels() { return 3; }
+}
+
+Vehicle v = new Tricycle();
+System.out.println(v.describe() + " " + v.kind);`),
+  options:['tricycle/3 tricycle','vehicle/4 vehicle','tricycle/3 vehicle','vehicle/3 vehicle'],
+  answer:3,
+  explain:'Fields are not polymorphic. <code>v.describe()</code> runs in Vehicle, where <code>kind</code> is Vehicle’s own field ("vehicle"), but <code>wheels()</code> is virtual so it returns 3. <code>v.kind</code> also reads Vehicle’s field → "vehicle".'
+},
+
+{ id:'A23', set:'A', type:'mc',
+  q:'A cashier computes processing fees for Cash, GCash, and Card payments. Approach A uses a long chain in Cashier with <code>if (p instanceof Cash) ... else if (p instanceof GCash) ...</code>. Approach B puts a <code>fee()</code> method that each subclass overrides, and Cashier simply calls <code>p.fee()</code>. Which is better when new payment types are added?',
+  options:[
+    'Approach A, because instanceof checks run faster than the JVM\'s dynamic method lookup.',
+    'Approach B, because a new type only needs a new subclass with fee(), and Cashier is unchanged.',
+    'Approach A, because keeping every fee rule in one long method makes it easier to maintain.',
+    'Both are equal, because both approaches print the same fees for the current three types.'],
+  answer:1,
+  explain:'Approach B is polymorphism. Adding a new payment type means adding one subclass with its own <code>fee()</code>; the Cashier loop never changes. The instanceof chain would have to be edited every single time.'
+},
+
+{ id:'A24', set:'A', type:'mc',
+  q:'Student extends Person and needs to read the person’s name. Option 1 changes Person’s name field from private to protected. Option 2 keeps the field private and has Student call the public <code>getName()</code>. Which is better design?',
+  options:[
+    'Option 1, because private fields are not inherited, so a Student object would have no name.',
+    'Option 1, because reading a protected field directly is clearer than calling a getter method.',
+    'Both are equal, because Student can change the name through either option without any checks.',
+    'Option 2, because Person keeps control of its data and subclasses do not depend on the field itself.'],
+  answer:3,
+  explain:'Option 2. Keeping the field private preserves encapsulation; the subclass uses the public API and never becomes coupled to Person’s internal representation.'
+},
+
+{ id:'A25', set:'A', type:'mc',
+  q:'Cash, GCash, and Card payments all store an amount and a payer name, but each computes its processing fee differently. The cashier must process a mixed list of payments in one loop. Which design fits?',
+  options:[
+    'A Payment superclass holds the shared fields and a fee() method; Cash, GCash, and Card extend it and override fee().',
+    'Cash, GCash, and Card each declare their own amount, payer, and fee() with no common superclass at all.',
+    'One Payment class extends Cash, GCash, and Card together, so it collects all three fee rules in one place.',
+    'Cash extends GCash and GCash extends Card, so every payment inherits the card fee rule automatically.'],
+  answer:0,
+  explain:'A common superclass with the shared fields and an overridable <code>fee()</code> lets one loop process a mixed list polymorphically — the textbook inheritance + polymorphism design.'
+},
+
+{ id:'A26', set:'A', type:'mc',
+  q:'Student has private fields <code>name</code> and <code>course</code> and only the constructor <code>Student(String name, String course)</code>. GraduateStudent extends Student and adds the field <code>private String thesis</code>. Which constructor for GraduateStudent compiles and sets all three values?',
+  options:[
+    '<code>{ super(name, course); this.thesis = thesis; }</code>',
+    '<code>{ this.thesis = thesis; super(name, course); }</code>',
+    '<code>{ this.name = name; this.course = course; this.thesis = thesis; }</code>',
+    '<code>{ Student(name, course); this.thesis = thesis; }</code>'],
+  answer:0,
+  explain:'<code>super(name, course)</code> must be the <em>first</em> statement, then assign <code>this.thesis</code>. Option B puts it second, option C touches private fields it cannot see, and option D is not valid syntax.'
+},
+
+{ id:'A27', set:'A', type:'mc',
+  q:'Inside an interface, a variable declared as <code>int PASSING_GRADE = 75;</code> is automatically treated as which kind of member?',
+  options:['<code>private static final</code>','<code>public abstract</code>','<code>public static final</code>','<code>public static</code>'],
+  answer:2,
+  explain:'Interface fields are implicitly <code>public static final</code> — they are constants, and they must be initialized.'
+},
+
+{ id:'A28', set:'A', type:'mc',
+  q:'In a UML class diagram, which line shows that the class TuitionBill implements the interface Payable?',
+  options:[
+    'A solid line with a hollow triangle pointing to Payable',
+    'A solid line with a filled diamond at the Payable end',
+    'A dashed line with a hollow triangle pointing to Payable',
+    'A dashed line with an open arrowhead pointing to Payable'],
+  answer:2,
+  explain:'Realization (implementation) is drawn as a <em>dashed</em> line with a hollow triangle pointing at the interface. A solid line with a hollow triangle is plain inheritance.'
+},
+
+{ id:'A29', set:'A', type:'tf',
+  q:'An abstract class may declare constructors, even though <code>new</code> can never be used on the abstract class itself.',
+  options:['True','False'],
+  answer:0,
+  explain:'True. Subclass constructors call them through <code>super(...)</code>; you simply cannot write <code>new Shape()</code>.'
+},
+
+{ id:'A30', set:'A', type:'mc',
+  q:'Shape is changed from a normal class whose <code>area()</code> returns 0 into <code>abstract class Shape</code> with <code>public abstract double area();</code>. A teammate writes <code>class Triangle extends Shape</code> but forgets to write <code>area()</code>. What happens now?',
+  options:[
+    'The code no longer compiles, because Triangle does not override the abstract method area().',
+    'The program still runs and prints 0.0 as the triangle\'s area, exactly as it did before.',
+    'The program compiles, but it crashes at run time when area() is called on the triangle.',
+    'Java quietly adds an empty area() to Triangle that returns 0.0, so nothing changes at all.'],
+  answer:0,
+  explain:'Triangle would have to be declared abstract itself. Since it is not, the compiler refuses to compile it — the missing override is a compile-time error, which is exactly the safety you want.'
+},
+
+{ id:'A31', set:'A', type:'mc',
+  q:'The statements after the types run inside main. What do they print?' +
+    code(`interface Greeter {
+    String name();
+    default String greet() { return "Hello, " + name() + "!"; }
+}
+class Guard implements Greeter {
+    public String name() { return "Guard"; }
+}
+class Dean implements Greeter {
+    public String name() { return "Dean"; }
+    public String greet() { return "Good day, " + name() + "."; }
+}
+
+Greeter g = new Guard();
+Greeter d = new Dean();
+System.out.println(g.greet() + " " + d.greet());`),
+  options:[
+    'Hello, Guard! Good day, Dean.',
+    'Hello, Guard! Hello, Dean!',
+    'Good day, Guard. Good day, Dean.',
+    'A compile error, because Guard lacks greet()'],
+  answer:0,
+  explain:'Guard uses the interface’s default <code>greet()</code> → "Hello, Guard!". Dean overrides it → "Good day, Dean.".'
+},
+
+{ id:'A32', set:'A', type:'mc',
+  q:'The statements after the classes run inside main. What do they print?' +
+    code(`abstract class Employee {
+    abstract double pay();
+    String slip() { return "pay=" + pay(); }
+}
+class Regular extends Employee {
+    double pay() { return 25000; }
+}
+class Overtime extends Regular {
+    @Override double pay() { return super.pay() + 8 * 150; }
+}
+
+Employee[] staff = { new Regular(), new Overtime() };
+System.out.println(staff[1].slip() + " " + (staff[0].pay() + staff[1].pay()));`),
+  options:['pay=25000.0 50000.0','pay=1200.0 26200.0','pay=26200.0 51200.0','pay=26200.0 26200.0'],
+  answer:2,
+  explain:'Overtime.pay() = super.pay() + 8×150 = 25000 + 1200 = 26200. <code>slip()</code> is inherited and calls the virtual <code>pay()</code> → "pay=26200.0". The sum is 25000 + 26200 = 51200.0.'
+},
+
+{ id:'A33', set:'A', type:'mc',
+  q:'Applicant implements <code>Comparable&lt;Applicant&gt;</code> with the <code>compareTo</code> below. An array holds Ana (85), Ben (92), Cara (78), and Dan (88), in that order. What does the array hold after <code>Arrays.sort</code>?' +
+    code(`public int compareTo(Applicant other) {
+    return Integer.compare(other.score, this.score);
+}`),
+  options:['[Cara, Ana, Dan, Ben]','[Ana, Ben, Cara, Dan]','[Dan, Cara, Ben, Ana]','[Ben, Dan, Ana, Cara]'],
+  answer:3,
+  explain:'The comparison reverses the arguments (<code>other.score</code> against <code>this.score</code>), so the sort is descending: Ben 92, Dan 88, Ana 85, Cara 78.'
+},
+
+{ id:'A34', set:'A', type:'mc',
+  q:'The code below fails to compile. What is the cause?' +
+    code(`interface Payable {
+    double getAmountDue();
+}
+class LabFee implements Payable {
+    double getAmountDue() { return 250.0; }
+}`),
+  options:[
+    'getAmountDue() in Payable needs the abstract keyword before LabFee can implement it.',
+    'LabFee must extend Payable instead of implementing it, because Payable has a method.',
+    'LabFee must declare a constructor, because a class that implements needs its own one.',
+    'getAmountDue() is public in Payable, so the version in LabFee must also be declared public.'],
+  answer:3,
+  explain:'An interface method is implicitly <code>public</code>, so the implementing method must also be <code>public</code>. Package-private <code>double getAmountDue()</code> reduces visibility, which Java forbids.'
+},
+
+{ id:'A35', set:'A', type:'mc',
+  q:'TuitionBill defines both methods, but the line <code>p.print()</code> in main does not compile (cannot find symbol). What is the cause?' +
+    code(`interface Payable { double getAmountDue(); }
+interface Printable { void print(); }
+class TuitionBill implements Payable, Printable {
+    public double getAmountDue() { return 5250.0; }
+    public void print() { System.out.println("Bill: " + getAmountDue()); }
+}
+
+Payable p = new TuitionBill();
+p.print();`),
+  options:[
+    'TuitionBill may implement only one interface, so remove Printable and keep only Payable.',
+    'print() must be declared as a default method in Printable before a variable can call it.',
+    'The compiler allows only Payable\'s methods through p; use a Printable or TuitionBill variable.',
+    'The object must be created with new Payable() so that every method becomes reachable.'],
+  answer:2,
+  explain:'The compiler only lets you call methods that exist on the <em>declared type</em>. <code>p</code> is a Payable, and Payable has no <code>print()</code>. Declare it as <code>Printable</code> or <code>TuitionBill</code> instead.'
+},
+
+{ id:'A36', set:'A', type:'mc',
+  q:'Undergraduate, Graduate, and Exchange students all share an <code>id</code>, a <code>name</code>, and <code>getId()</code>, but each computes tuition differently. Separately, the unrelated classes Receipt, Transcript, and Memo all need a <code>print()</code> method. Which design is the best fit?',
+  options:[
+    'An interface Student that stores id and name as fields, plus an abstract class Printable for the documents.',
+    'One concrete Student class with if-else branches on a type code, and a print() copied into each document.',
+    'An abstract class Student with the shared fields and an abstract computeTuition(), plus an interface Printable.',
+    'An abstract class Printable that Receipt, Transcript, and Memo all extend, and every kind of Student all extend together.'],
+  answer:2,
+  explain:'Shared state plus a per-type behaviour → an abstract class (Student) with the shared fields and an abstract <code>computeTuition()</code>. An unrelated capability shared by unrelated classes → an interface (Printable). Note that interfaces cannot hold instance fields.'
+},
+
+{ id:'A37', set:'A', type:'mc',
+  q:'Registrar must soon switch its storage from MemoryStore to a new FileStore; both implement the <code>DataStore</code> interface. Design 1 declares <code>private final MemoryStore store = new MemoryStore();</code> in Registrar. Design 2 declares <code>private final DataStore store;</code> and receives it in the constructor. Which design is better for this change?',
+  options:[
+    'Design 1, because a concrete MemoryStore field gives Registrar access to every extra method of the class.',
+    'Design 1, because calls made through an interface type run slower than calls through a class type.',
+    'Both are equal, because MemoryStore already implements DataStore, so either one switches automatically.',
+    'Design 2, because Registrar knows only the DataStore contract, so a FileStore can be passed in unchanged.'],
+  answer:3,
+  explain:'Design 2 programs to the abstraction and injects the dependency. Registrar depends only on the <code>DataStore</code> contract, so swapping in FileStore requires no change inside Registrar.'
+},
+
+{ id:'A38', set:'A', type:'mc',
+  q:'You need one contract named <code>Invoice</code> that includes everything from <code>Payable</code> (<code>getAmountDue()</code>) and <code>Printable</code> (<code>print()</code>), and also requires a <code>String getInvoiceNo()</code> method. Which declaration creates it correctly?',
+  options:[
+    '<code>interface Invoice implements Payable, Printable { String getInvoiceNo(); }</code>',
+    '<code>interface Invoice extends Payable, Printable { String getInvoiceNo(); }</code>',
+    '<code>abstract class Invoice extends Payable, Printable { abstract String getInvoiceNo(); }</code>',
+    '<code>interface Invoice extends Payable, Printable { String invoiceNo; String getInvoiceNo(); }</code>'],
+  answer:1,
+  explain:'An interface <code>extends</code> other interfaces (and may extend several at once). It cannot <code>implement</code> them, and any field it declares must be a constant with an initializer.'
+},
+
+{ id:'A39', set:'A', type:'mc',
+  q:'Every report the registrar prints must show a header, then a body, then a footer, always in that order. The header and footer are the same for all reports, but each report type (enrollment, grades, clearance) supplies its own body. Which design guarantees this?',
+  options:[
+    'An interface Report with one generate() method that each report type writes completely by itself.',
+    'An abstract Report whose generate() is also abstract, so that every report type writes its own outline.',
+    'An abstract Report with a final generate() calling header(), body(), footer(), where body() is abstract.',
+    'A concrete Report whose body() returns an empty String that report types may override if they choose.'],
+  answer:2,
+  explain:'The template-method pattern: a <code>final generate()</code> in the abstract class fixes the algorithm (header → body → footer) while leaving <code>body()</code> abstract for subclasses. <code>final</code> guarantees no subclass can change the order.'
+},
+
+{ id:'A40', set:'A', type:'mc',
+  q:'What does <code>BufferedReader.readLine()</code> return when there are no more lines left in the file?',
+  options:['<code>-1</code>','<code>null</code>','<code>""</code>','<code>"EOF"</code>'],
+  answer:1,
+  explain:'<code>readLine()</code> returns <code>null</code> at end of file. (<code>-1</code> is what the low-level <code>read()</code> returns, not <code>readLine()</code>.)'
+},
+
+{ id:'A41', set:'A', type:'mc',
+  q:'Which Swing layout manager arranges components in the five regions NORTH, SOUTH, EAST, WEST, and CENTER?',
+  options:['FlowLayout','GridLayout','BorderLayout','GroupLayout'],
+  answer:2,
+  explain:'<code>BorderLayout</code> has exactly those five regions. FlowLayout lays components in a row, GridLayout makes equal cells, and GroupLayout is for GUI builders.'
+},
+
+{ id:'A42', set:'A', type:'tf',
+  q:'The statement <code>new File("notes.txt")</code> creates an empty file named <code>notes.txt</code> on the disk.',
+  options:['True','False'],
+  answer:1,
+  explain:'False. <code>new File(...)</code> only creates a File object that represents a path. Nothing is written to disk until you actually open a stream or writer (or call <code>createNewFile()</code>).'
+},
+
+{ id:'A43', set:'A', type:'mc',
+  q:'Which statement correctly describes the keywords <code>throw</code> and <code>throws</code>?',
+  options:[
+    'throws raises an exception object inside a method body; throw in the method header names exceptions that may leave it.',
+    'throw raises an exception object inside a method body; throws in the method header names exceptions that may leave it.',
+    'throw and throws mean the same thing, and either keyword may be written in the method header or in its body.',
+    'throws catches the exception inside the method, so callers never have to handle it or declare it themselves.'],
+  answer:1,
+  explain:'<code>throw</code> is a statement that raises an exception object. <code>throws</code> is a clause in the method header that declares which checked exceptions may leave the method.'
+},
+
+{ id:'A44', set:'A', type:'mc',
+  q:'A JButton has a listener attached with <code>addActionListener(e -&gt; checkScore())</code>. What happens when the user clicks the button?',
+  options:[
+    'The main method starts again from the top and rebuilds the window before checkScore() runs.',
+    'The JFrame calls setVisible(true) again, which redraws the window and then calls checkScore().',
+    'A Scanner waiting on System.in reads the click as a line of text and passes it to checkScore().',
+    'The button notifies its listener by calling actionPerformed, which here runs checkScore().'],
+  answer:3,
+  explain:'Swing is event-driven. The button calls the listener’s <code>actionPerformed</code>, and the lambda implements that method as <code>checkScore()</code>. <code>main</code> is not re-run.'
+},
+
+{ id:'A45', set:'A', type:'mc',
+  q:'<code>parse</code> is a static method of Main, and the last line runs inside main. Note that <code>"4O"</code> holds the letter O. What does it print?' +
+    code(`static int parse(String s) {
+    try {
+        return Integer.parseInt(s.trim());
+    } catch (NumberFormatException e) {
+        System.out.print("bad ");
+        return -1;
+    } finally {
+        System.out.print("done ");
+    }
+}
+
+System.out.println(parse(" 40") + parse("4O"));`),
+  options:['bad 39','done bad done 39','done done 39','bad done done 39'],
+  answer:1,
+  explain:'<code>finally</code> runs on every path. <code>parse(" 40")</code> prints "done " and returns 40. <code>parse("4O")</code> prints "bad ", then "done ", and returns −1. Then <code>println(40 + (−1))</code> prints 39. Full output: <code>done bad done 39</code>.'
+},
+
+{ id:'A46', set:'A', type:'mc',
+  q:'The lines below were read from a records file. What do they print?' +
+    code(`String[] lines = { "Ana,92", "Ben,absent", "Cara", "Dan, 85" };
+int total = 0;
+int skipped = 0;
+for (String line : lines) {
+    try {
+        total += Integer.parseInt(line.split(",")[1].trim());
+    } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+        skipped++;
+    }
+}
+System.out.println("total=" + total + " skipped=" + skipped);`),
+  options:['total=92 skipped=3','total=177 skipped=1','total=92 skipped=1','total=177 skipped=2'],
+  answer:3,
+  explain:'"Ana,92" → 92. "Ben,absent" → NumberFormatException. "Cara" → split gives one part, so index [1] throws ArrayIndexOutOfBoundsException. "Dan, 85" → 85 after trim. total = 92 + 85 = 177, skipped = 2.'
+},
+
+{ id:'A47', set:'A', type:'mc',
+  q:'<code>scores.txt</code> has four lines: <code>A,90</code> then <code>B,80</code> then <code>C,70</code> then <code>D,60</code>. Inside a try-with-resources block, the loop below prints only <code>B,80</code> and <code>D,60</code>. What is the cause?' +
+    code(`while (reader.readLine() != null) {
+    String line = reader.readLine();
+    System.out.println(line);
+}`),
+  options:[
+    'Each pass calls readLine() twice, so every other line is read in the condition and then lost.',
+    'The reader is never closed with close(), so the lines still waiting in the buffer are lost.',
+    'readLine() keeps the line break, so println shows a blank line in place of every other record.',
+    'The while condition stops at the first comma it finds, so only half of the records are visited.'],
+  answer:0,
+  explain:'The condition already consumes a line; the body then calls <code>readLine()</code> again and prints the <em>second</em> line. So A,90 and C,70 are silently thrown away. Read once into a variable: <code>String line; while ((line = reader.readLine()) != null) { ... }</code>'
+},
+
+{ id:'A48', set:'A', type:'mc',
+  q:'main calls <code>saveLog("login Ana")</code> and then <code>saveLog("login Ben")</code>, but afterward <code>log.txt</code> is empty. Which single change makes <code>log.txt</code> hold both entries?' +
+    code(`static void saveLog(String entry) throws IOException {
+    BufferedWriter writer = new BufferedWriter(new FileWriter("log.txt"));
+    writer.write(entry);
+    writer.newLine();
+}`),
+  options:[
+    'Open the writer in try-with-resources, keeping new FileWriter("log.txt") inside it.',
+    'Open the writer in try-with-resources with new FileWriter("log.txt", true) inside it.',
+    'Change to new FileWriter("log.txt", true) and leave the writer unclosed as before.',
+    'Drop the BufferedWriter and write through a plain FileWriter that is never closed.'],
+  answer:1,
+  explain:'The original opens the writer in overwrite mode and never closes it, so the first entry is erased and the second is still sitting in the buffer. Option B both appends (<code>true</code>) and closes the writer (try-with-resources), which flushes everything to disk.'
+},
+
+{ id:'A49', set:'A', type:'mc',
+  q:'In a records app, <code>InvalidGradeException</code> is thrown when a user types a grade outside 0 to 100, and the Add button’s handler must always show a friendly message. Should the class extend <code>Exception</code> or <code>RuntimeException</code>?',
+  options:[
+    'RuntimeException, because a checked exception class cannot carry extra data such as the rejected value.',
+    'Exception, because the compiler then forces every caller, such as the handler, to catch or declare it.',
+    'RuntimeException, because a GUI button handler is not allowed by the compiler to catch checked exceptions.',
+    'Error, because invalid input is a serious problem that should stop the entire program immediately.'],
+  answer:1,
+  explain:'Extending <code>Exception</code> makes it a <em>checked</em> exception, so the compiler forces every caller — including the button handler — to catch or declare it. That is exactly what you want, since the handler must always show a friendly message.'
+},
+
+{ id:'A50', set:'A', type:'mc',
+  q:'A Check button parses the text field with <code>Integer.parseInt</code>. Four teams wrote different code for <code>catch (NumberFormatException ex)</code>. Which choice is best for the people using the app?',
+  options:[
+    'Show a short JOptionPane error such as Please type a whole number, so the user knows what to fix.',
+    'Leave the catch block empty, so the window stays open and the user is never interrupted by a pop-up.',
+    'Show the full stack trace in a dialog, because it gives the user the most complete error details.',
+    'Remove the try and catch, because Swing restarts the handler automatically after any exception.'],
+  answer:0,
+  explain:'Catch the exception, then tell the user what to do in plain language. An empty catch hides the problem, a stack trace is meaningless to end users, and removing the try/catch would let the handler crash.'
+}
+
+];
+
+/* =====================================================================
+   APP STATE
+   ===================================================================== */
+let state = null;
+let lastConfig = null;
+
+function showScreen(name){
+  ['start','quiz','results','browse'].forEach(s=>{
+    const el = $('screen-' + s);
+    if (el) el.classList.toggle('hidden', s !== name);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =====================================================================
+   START
+   ===================================================================== */
+$('start-btn').addEventListener('click', () => {
+  const set = document.querySelector('input[name="set"]:checked').value;
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+  const shuffle = $('shuffle').checked;
+  lastConfig = { set, mode, shuffle };
+  beginSession(set, mode, shuffle);
+});
+
+function beginSession(set, mode, shuffle, customPool){
+  let pool = customPool || QUESTIONS.filter(q => set === 'all' || q.set === set);
+  pool = pool.slice();
+  if (shuffle) shuffleArr(pool);
+  state = {
+    questions: pool,
+    answers: new Array(pool.length).fill(null),
+    idx: 0,
+    mode,
+    revealed: false,
+    set,
+    shuffle
+  };
+  renderQuiz();
+  showScreen('quiz');
+}
+
+/* =====================================================================
+   QUIZ
+   ===================================================================== */
+function label(q, i){
+  if (q.type === 'tf') return q.options[i];
+  return LETTERS[i] + '. ' + q.options[i];
+}
+
+function renderQuiz(){
+  const { questions, idx, mode, revealed } = state;
+  const q = questions[idx];
+  const chosen = state.answers[idx];
+  const total = questions.length;
+  const isReveal = mode === 'practice' && revealed;
+
+  let correctSoFar = 0;
+  if (mode === 'practice') {
+    questions.forEach((qq, i) => {
+      if (state.answers[i] !== null && state.answers[i] === qq.answer) correctSoFar++;
+    });
+  }
+
+  let html = '';
+  html += '<div class="topbar">' +
+    '<button class="btn btn-ghost" id="exit-btn">← Exit</button>' +
+    '<div class="counter">Question <strong>' + (idx + 1) + '</strong> of ' + total + '</div>' +
+    '<div class="score">' + (mode === 'practice' ? '✓ ' + correctSoFar : 'Set ' + (state.set === 'all' ? 'A+B' : state.set)) + '</div>' +
+    '</div>';
+
+  html += '<div class="progress"><div class="progress-fill" style="width:' +
+          ((idx / total) * 100) + '%"></div></div>';
+
+  html += '<div class="card">';
+  html += '<div class="qmeta">' +
+    '<span class="pill">' + (q.type === 'tf' ? 'True / False' : 'Multiple choice') + '</span>' +
+    '<span class="pill pill-set">Set ' + q.set + ' · Q' + q.id.slice(1) + '</span>' +
+    '</div>';
+  html += '<div class="qtext">' + q.q + '</div>';
+
+  html += '<div class="options">';
+  q.options.forEach((opt, i) => {
+    let cls = 'opt';
+    if (isReveal) {
+      if (i === q.answer) cls += ' correct';
+      else if (i === chosen) cls += ' wrong';
+    } else if (i === chosen) {
+      cls += ' selected';
+    }
+    const mark = q.type === 'tf' ? (i === 0 ? 'T' : 'F') : LETTERS[i];
+    html += '<button class="' + cls + '" data-i="' + i + '"' + (isReveal ? ' disabled' : '') + '>' +
+            '<span class="mark">' + mark + '</span>' +
+            '<span class="opt-text">' + opt + '</span></button>';
+  });
+  html += '</div>';
+
+  if (isReveal) {
+    const ok = chosen === q.answer;
+    html += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' +
+      '<div class="fb-title">' + (ok ? '✓ Correct' : '✕ Not quite') + '</div>' +
+      (ok ? '' : '<div class="fb-answer">Correct answer: <strong>' + label(q, q.answer) + '</strong></div>') +
+      '<div class="fb-explain">' + q.explain + '</div>' +
+      '</div>';
+  }
+
+  const isLast = idx === total - 1;
+  const canAdvance = mode === 'exam' || isReveal;
+  html += '<div class="actions">' +
+    '<button class="btn btn-primary" id="next-btn"' + (canAdvance ? '' : ' disabled') + '>' +
+    (isLast ? 'See results →' : 'Next →') + '</button></div>';
+
+  html += '</div>';
+
+  $('quiz-body').innerHTML = html;
+
+  // listeners
+  $('quiz-body').querySelectorAll('.opt').forEach(btn => {
+    btn.addEventListener('click', () => chooseOption(Number(btn.dataset.i)));
+  });
+  const nextBtn = $('next-btn');
+  if (nextBtn) nextBtn.addEventListener('click', nextQuestion);
+  $('exit-btn').addEventListener('click', () => {
+    if (confirm('Leave this session and return to the start screen?')) showScreen('start');
+  });
+}
+
+function chooseOption(i){
+  if (state.mode === 'practice' && state.revealed) return;
+  state.answers[state.idx] = i;
+  if (state.mode === 'practice') state.revealed = true;
+  renderQuiz();
+}
+
+function nextQuestion(){
+  if (state.mode === 'practice' && !state.revealed) return;
+  if (state.idx < state.questions.length - 1) {
+    state.idx++;
+    state.revealed = false;
+    renderQuiz();
+  } else {
+    renderResults();
+  }
+}
+
+/* =====================================================================
+   RESULTS
+   ===================================================================== */
+function renderResults(){
+  const qs = state.questions;
+  const answers = state.answers;
+  let correct = 0;
+  qs.forEach((q, i) => { if (answers[i] === q.answer) correct++; });
+  const total = qs.length;
+  const pct = total ? Math.round((correct / total) * 100) : 0;
+  const deg = (pct / 100) * 360;
+
+  let msg;
+  if (pct === 100) msg = 'Perfect score. You are exam-ready! 🎉';
+  else if (pct >= 90) msg = 'Excellent — just polish the few misses below.';
+  else if (pct >= 75) msg = 'Solid. Review the missed items and try again.';
+  else if (pct >= 50) msg = 'Halfway there. Go through the explanations carefully.';
+  else msg = 'Plenty to gain. Read the explanations, then retry.';
+
+  let html = '';
+  html += '<div class="card">';
+  html += '<div class="score-hero">';
+  html += '<div class="score-ring" style="--deg:' + deg + 'deg">' +
+          '<span class="score-pct">' + pct + '%</span>' +
+          '<span class="score-sub">score</span></div>';
+  html += '<div class="score-line">' + correct + ' out of ' + total + ' correct</div>';
+  html += '<div class="score-msg">' + msg + '</div>';
+  html += '</div>';
+  html += '<div class="actions" style="justify-content:center;flex-wrap:wrap">';
+  html += '<button class="btn" id="again-btn">↻ Retry this set</button>';
+  if (correct < total) html += '<button class="btn" id="missed-btn">🎯 Retry missed only</button>';
+  html += '<button class="btn btn-primary" id="home-btn">New session</button>';
+  html += '</div>';
+  html += '</div>';
+
+  html += '<div class="review-head-bar">';
+  html += '<h2>Review</h2>';
+  html += '<div class="filter-row">' +
+          '<button class="btn" id="f-missed">Missed only</button>' +
+          '<button class="btn btn-primary" id="f-all">Show all</button>' +
+          '</div>';
+  html += '</div>';
+  html += '<div id="review-list"></div>';
+
+  $('results-body').innerHTML = html;
+
+  renderReviewList('missed');
+
+  $('again-btn').addEventListener('click', () => {
+    if (lastConfig) beginSession(lastConfig.set, lastConfig.mode, lastConfig.shuffle);
+  });
+  $('home-btn').addEventListener('click', () => showScreen('start'));
+  const mb = $('missed-btn');
+  if (mb) mb.addEventListener('click', () => {
+    const missed = qs.filter((q, i) => answers[i] !== q.answer);
+    if (missed.length) beginSession(state.set, 'practice', state.shuffle, missed);
+  });
+  $('f-missed').addEventListener('click', () => renderReviewList('missed'));
+  $('f-all').addEventListener('click', () => renderReviewList('all'));
+}
+
+function reviewItemHTML(q, chosen, numberLabel){
+  const isCorrect = chosen === q.answer;
+  let h = '<div class="review-item ' + (isCorrect ? 'ok' : 'no') + '">';
+  h += '<div class="review-top">';
+  h += '<span class="pill pill-set">' + numberLabel + ' · Set ' + q.set + '</span>';
+  h += '<span class="tick ' + (isCorrect ? 'ok' : 'no') + '">' +
+       (isCorrect ? '✓ correct' : '✕ missed') + '</span>';
+  h += '</div>';
+  h += '<div class="qtext" style="font-size:.97rem;margin-bottom:10px">' + q.q + '</div>';
+
+  const mark = i => q.type === 'tf' ? (i === 0 ? 'T' : 'F') : LETTERS[i];
+
+  h += '<div class="opt correct review-opt"><span class="mark">' + mark(q.answer) + '</span>' +
+       '<span class="opt-text">' + q.options[q.answer] + '</span></div>';
+
+  if (!isCorrect && chosen !== null) {
+    h += '<div class="opt wrong review-opt"><span class="mark">' + mark(chosen) + '</span>' +
+         '<span class="opt-text">' + q.options[chosen] + '</span></div>';
+  } else if (!isCorrect && chosen === null) {
+    h += '<div class="explain" style="margin-top:8px"><strong>You left this one blank.</strong></div>';
+  }
+
+  h += '<div class="explain"><strong>Why:</strong> ' + q.explain + '</div>';
+  h += '</div>';
+  return h;
+}
+
+function renderReviewList(mode){
+  const qs = state.questions;
+  const answers = state.answers;
+  const list = $('review-list');
+  if (!list) return;
+
+  let html = '';
+  let shown = 0;
+  qs.forEach((q, i) => {
+    const isCorrect = answers[i] === q.answer;
+    if (mode === 'missed' && isCorrect) return;
+    shown++;
+    html += reviewItemHTML(q, answers[i], 'Q' + (i + 1));
+  });
+
+  if (shown === 0) {
+    html = '<div class="card" style="text-align:center;color:var(--muted)">' +
+           '🎉 Nothing missed — everything is correct.</div>';
+  }
+  list.innerHTML = html;
+
+  const fm = $('f-missed'), fa = $('f-all');
+  if (fm && fa) {
+    fm.className = 'btn' + (mode === 'missed' ? ' btn-primary' : '');
+    fa.className = 'btn' + (mode === 'all' ? ' btn-primary' : '');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =====================================================================
+   BROWSE (answer key)
+   ===================================================================== */
+$('browse-btn').addEventListener('click', () => {
+  renderBrowse('all');
+  showScreen('browse');
+});
+$('browse-back').addEventListener('click', () => showScreen('start'));
+
+document.querySelectorAll('[data-bset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-bset]').forEach(b => b.className = 'btn');
+    btn.className = 'btn btn-primary';
+    renderBrowse(btn.dataset.bset);
+  });
+});
+
+function renderBrowse(set){
+  const pool = QUESTIONS.filter(q => set === 'all' || q.set === set);
+  let html = '';
+  pool.forEach((q, i) => {
+    html += '<div class="review-item ok">';
+    html += '<div class="review-top">' +
+            '<span class="pill pill-set">Set ' + q.set + ' · Q' + q.id.slice(1) + '</span>' +
+            '<span class="pill">' + (q.type === 'tf' ? 'True / False' : 'Multiple choice') + '</span>' +
+            '</div>';
+    html += '<div class="qtext" style="font-size:.97rem;margin-bottom:10px">' + q.q + '</div>';
+    const mark = j => q.type === 'tf' ? (j === 0 ? 'T' : 'F') : LETTERS[j];
+    html += '<div class="opt correct review-opt"><span class="mark">' + mark(q.answer) + '</span>' +
+            '<span class="opt-text">' + q.options[q.answer] + '</span></div>';
+    html += '<div class="explain"><strong>Why:</strong> ' + q.explain + '</div>';
+    html += '</div>';
+  });
+  $('browse-body').innerHTML = html;
+}
+
+/* =====================================================================
+   KEYBOARD SHORTCUTS
+   ===================================================================== */
+document.addEventListener('keydown', e => {
+  if ($('screen-quiz').classList.contains('hidden')) return;
+  const q = state.questions[state.idx];
+  const k = e.key.toUpperCase();
+
+  let idx = -1;
+  if ('ABCD'.indexOf(k) !== -1) idx = 'ABCD'.indexOf(k);
+  else if (['1','2','3','4'].includes(k)) idx = Number(k) - 1;
+
+  if (idx >= 0 && idx < q.options.length) {
+    e.preventDefault();
+    chooseOption(idx);
+    return;
+  }
+  if (e.key === 'Enter' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    nextQuestion();
+  }
+});
+</script>
+</body>
+</html>
